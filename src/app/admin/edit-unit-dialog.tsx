@@ -88,7 +88,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [isSavingImage, setIsSavingImage] = React.useState(false);
-  const [previewImage, setPreviewImage] = React.useState<string | null>(unit.customUnitImg || null);
+  const [previewImage, setPreviewImage] = React.useState<string | null>(null);
   const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
 
   const formDefaultValues = React.useMemo(() => ({
@@ -250,16 +250,16 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
             Modify the details for &quot;{unit.customUnitName}&quot;.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto pr-2" style={{ padding: '20px', backgroundColor: 'red' }}>
+        <div className="flex-1 overflow-y-auto pr-6" style={{ padding: '20px', backgroundColor: 'red' }}>
             <Form {...form}>
               <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* Column 1 */}
-                  <div className="space-y-4">
+                  <div className="space-y-4 flex flex-col">
                       <FormLabel>Preview Image</FormLabel>
-                      <Card>
-                          <CardContent className="p-0">
-                          <div className="aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden">
+                      <Card className="flex-grow">
+                          <CardContent className="p-0 h-full">
+                          <div className="aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden h-full">
                               {isGenerating ? (
                               <Loader2 className="h-16 w-16 animate-spin text-primary" />
                               ) : (
@@ -293,7 +293,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
                             Regenerate Image
                         </Button>
-                         <Button type="button" onClick={handleSaveImage} variant="secondary" className="w-1/4" disabled={isSavingImage || isSubmitting}>
+                         <Button type="button" onClick={handleSaveImage} variant="secondary" className="w-1/4" disabled={!previewImage || isSavingImage || isSubmitting}>
                            {isSavingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save Img'}
                         </Button>
                     </div>

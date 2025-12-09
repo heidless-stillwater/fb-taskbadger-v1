@@ -10,13 +10,13 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 
-export const GenerateUnitImageInputSchema = z.object({
+const GenerateUnitImageInputSchema = z.object({
   name: z.string().describe('The name of the custom unit.'),
   prompt: z.string().optional().describe('An optional user-provided prompt to guide the image generation.'),
 });
 export type GenerateUnitImageInput = z.infer<typeof GenerateUnitImageInputSchema>;
 
-export const GenerateUnitImageOutputSchema = z.object({
+const GenerateUnitImageOutputSchema = z.object({
   imageUrl: z.string().describe("The data URI of the generated image. Must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."),
 });
 export type GenerateUnitImageOutput = z.infer<typeof GenerateUnitImageOutputSchema>;

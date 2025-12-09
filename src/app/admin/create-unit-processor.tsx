@@ -265,7 +265,7 @@ export default function CreateUnitProcessor() {
       <AccordionItem value="item-1">
         <AccordionTrigger className="text-xl font-headline">Create New Unit</AccordionTrigger>
         <AccordionContent>
-          <div style={{ padding: '20px', backgroundColor: 'red' }}>
+          <div style={{ padding: '20px' }}>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -274,17 +274,22 @@ export default function CreateUnitProcessor() {
                       <FormLabel>Preview Image</FormLabel>
                       <Card className="flex-grow">
                           <CardContent className="p-0 h-full">
-                          <div className="aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden h-full">
+                          <div className="relative flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden h-full min-h-[200px]">
                               {isGenerating ? (
                               <Loader2 className="h-16 w-16 animate-spin text-primary" />
                               ) : (
-                              <Image
-                                  src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/1600x900'}
-                                  alt="Unit preview"
-                                  width={1600}
-                                  height={900}
-                                  className="object-cover w-full h-full"
-                              />
+                                previewImage || placeholderImg ?
+                                <Image
+                                    src={previewImage || placeholderImg!.imageUrl}
+                                    alt="Unit preview"
+                                    width={1600}
+                                    height={900}
+                                    className="object-contain w-full h-auto"
+                                    style={{
+                                        aspectRatio: 'auto'
+                                    }}
+                                /> :
+                                <div className="p-4 text-center text-muted-foreground">Image preview will appear here.</div>
                               )}
                           </div>
                           </CardContent>

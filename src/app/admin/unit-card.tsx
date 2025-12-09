@@ -17,11 +17,11 @@ type UnitCardProps = {
 };
 
 const sizeClasses = {
-    xs: { card: 'w-20 h-28', image: 'h-16', text: 'text-[10px]' },
-    sm: { card: 'w-28 h-36', image: 'h-20', text: 'text-xs' },
-    md: { card: 'w-36 h-44', image: 'h-28', text: 'text-xs' },
-    lg: { card: 'w-48 h-56', image: 'h-36', text: 'text-sm' },
-    xl: { card: 'w-60 h-68', image: 'h-48', text: 'text-base' },
+    xs: { card: 'w-20 h-28', image: 'h-20', text: 'text-[10px]' },
+    sm: { card: 'w-28 h-36', image: 'h-28', text: 'text-xs' },
+    md: { card: 'w-36 h-44', image: 'h-36', text: 'text-xs' },
+    lg: { card: 'w-48 h-56', image: 'h-44', text: 'text-sm' },
+    xl: { card: 'w-60 h-68', image: 'h-56', text: 'text-base' },
   };
 
 export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize }: UnitCardProps) {
@@ -36,7 +36,7 @@ export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize
       )}
       onClick={() => onSelectionChange(unit.id, !isSelected)}
     >
-      <CardContent className="flex flex-col items-center justify-center p-0 h-full">
+      <CardContent className="flex flex-col items-center justify-start p-2 h-full">
         <Checkbox
           checked={isSelected}
           onCheckedChange={(checked) => onSelectionChange(unit.id, !!checked)}
@@ -49,10 +49,10 @@ export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize
               src={unit.customUnitImg}
               alt={unit.customUnitName}
               fill
-              className="object-contain"
+              className="object-cover rounded-sm"
             />
           ) : (
-             <div className="p-0 h-full w-full"><Ruler className="h-full w-full text-muted-foreground/50" /></div>
+             <div className="p-2 h-full w-full"><Ruler className="h-full w-full text-muted-foreground/50" /></div>
           )}
         </div>
         <div className="text-center w-full mt-1 px-1">

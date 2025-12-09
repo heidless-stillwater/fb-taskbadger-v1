@@ -24,11 +24,11 @@ import UnitCard from './unit-card';
 import EditUnitDialog from './edit-unit-dialog';
 
 const gridLayouts: Record<GridSize, string> = {
-  xs: 'gap-2',
-  sm: 'gap-2',
-  md: 'gap-3',
-  lg: 'gap-4',
-  xl: 'gap-5',
+  xs: "gap-2",
+  sm: "gap-2",
+  md: "gap-3",
+  lg: "gap-4",
+  xl: "gap-5",
 };
 
 export default function CustomUnitListing() {
@@ -214,7 +214,7 @@ export default function CustomUnitListing() {
               <p className="mt-2 text-muted-foreground">Create a new unit to see it here.</p>
             </div>
           ) : (
-            <div className={`flex flex-wrap justify-center sm:justify-start ${gridLayouts[gridSize]}`}>
+            <div className={`flex flex-wrap justify-center sm:justify-start bg-red-500/10 m-[10px] p-[10px] ${gridLayouts[gridSize]}`}>
               {units.map(unit => (
                 <UnitCard
                   key={unit.id}

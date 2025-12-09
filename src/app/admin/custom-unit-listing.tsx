@@ -23,6 +23,17 @@ import { LayoutGrid, Download, Trash2, ServerCrash, Loader2, Pencil } from 'luci
 import UnitCard from './unit-card';
 import EditUnitDialog from './edit-unit-dialog';
 import { deleteDocumentNonBlocking } from '@/firebase';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const gridLayouts: Record<GridSize, string> = {
   xs: "gap-2",
@@ -178,9 +189,25 @@ export default function CustomUnitListing() {
                 <Button variant="outline" onClick={handleDownload}>
                   <Download className="mr-2 h-4 w-4" />({numSelected})
                 </Button>
-                <Button variant="destructive" onClick={handleDelete}>
-                  <Trash2 className="mr-2 h-4 w-4" />({numSelected})
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive">
+                      <Trash2 className="mr-2 h-4 w-4" />({numSelected})
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete {numSelected} custom unit(s).
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </>
             )}
           </div>
@@ -188,7 +215,7 @@ export default function CustomUnitListing() {
         <CardContent>
           <div className="flex items-center gap-2 px-1 pb-4">
               <Checkbox id="select-all" 
-                checked={allSelected}
+                checked={allSelected || isIndeterminate}
                 onCheckedChange={handleSelectAll}
                 aria-label="Select all"
               />

@@ -157,10 +157,8 @@ export default function CreateUnitProcessor() {
       const tempPath = `users/${user.uid}/tb-Custom-Units-AI/${Date.now()}-generated-${fileName}`;
       const tempStorageRef = ref(storage, tempPath);
       const uploadResult = await uploadBytes(tempStorageRef, file);
-      const downloadUrl = await getDownloadURL(uploadResult.ref);
+      await getDownloadURL(uploadResult.ref);
       
-      // Note: This URL is now available if needed, but the file object in the form is the primary source of truth for submission.
-
     } catch (error) {
       console.error('Error generating image:', error);
       toast({
@@ -234,57 +232,51 @@ export default function CreateUnitProcessor() {
     <Accordion type="single" collapsible defaultValue="item-1">
       <AccordionItem value="item-1">
         <AccordionTrigger className="text-xl font-headline">Create New Unit</AccordionTrigger>
-        <AccordionContent style={{ backgroundColor: 'red', padding: '5px' }}>
+        <AccordionContent>
+          <div style={{ backgroundColor: 'red', padding: '5px' }}>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {/* Column 1: Image Preview, Actions, and Submit */}
-                <div className="space-y-4 flex flex-col">
-                  <div className="space-y-4">
-                    <FormLabel>Preview Image</FormLabel>
-                    <Card>
-                      <CardContent className="p-0">
-                        <div className="aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden">
-                          {isGenerating ? (
-                            <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                          ) : (
-                            <Image
-                              src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/1600x900'}
-                              alt="Unit preview"
-                              width={1600}
-                              height={900}
-                              className="object-cover w-full h-full"
-                            />
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                    <FormField
-                      control={form.control}
-                      name="customUnitPrompt"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>AI Prompt</FormLabel>
-                          <FormControl>
-                            <Textarea placeholder="e.g., 'a shiny gold coin', 'in the style of a medieval manuscript'" {...field} />
-                          </FormControl>
-                          <FormDescription>Describe the image you want the AI to generate.</FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <div className="flex gap-2 w-full">
-                      <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="w-3/4">
-                        {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
-                        Gen Image with AI
-                      </Button>
-                      <Button type="button" variant="secondary" className="w-1/4" disabled>Save Image</Button>
-                    </div>
-                  </div>
-                  <div className="pt-4 mt-auto">
-                     <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
-                        {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating...</> : 'Create Unit'}
+                {/* Column 1: Image Preview and Actions */}
+                <div className="space-y-4">
+                  <FormLabel>Preview Image</FormLabel>
+                  <Card>
+                    <CardContent className="p-0">
+                      <div className="aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden">
+                        {isGenerating ? (
+                          <Loader2 className="h-16 w-16 animate-spin text-primary" />
+                        ) : (
+                          <Image
+                            src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/1600x900'}
+                            alt="Unit preview"
+                            width={1600}
+                            height={900}
+                            className="object-cover w-full h-full"
+                          />
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <FormField
+                    control={form.control}
+                    name="customUnitPrompt"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>AI Prompt</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="e.g., 'a shiny gold coin', 'in the style of a medieval manuscript'" {...field} />
+                        </FormControl>
+                        <FormDescription>Describe the image you want the AI to generate.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex gap-2 w-full">
+                    <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="w-3/4">
+                      {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
+                      Gen Image with AI
                     </Button>
+                    <Button type="button" variant="secondary" className="w-1/4" disabled>Save Image</Button>
                   </div>
                 </div>
 
@@ -383,8 +375,14 @@ export default function CreateUnitProcessor() {
                   />
                 </div>
               </div>
+              <div className="pt-4">
+                 <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+                    {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating...</> : 'Create Unit'}
+                </Button>
+              </div>
             </form>
           </Form>
+          </div>
         </AccordionContent>
       </AccordionItem>
     </Accordion>

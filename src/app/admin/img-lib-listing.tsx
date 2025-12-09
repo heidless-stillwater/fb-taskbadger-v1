@@ -148,7 +148,7 @@ export default function ImgLibListing() {
       await Promise.all(deletePromises);
       toast({ title: "Items Deleted", description: "The selected items have been removed." });
       setSelectedItems(new Set());
-    } catch (error) => {
+    } catch (error) {
       console.error("Delete failed:", error);
       toast({ title: "Delete Failed", description: "Could not delete selected items.", variant: "destructive" });
     }

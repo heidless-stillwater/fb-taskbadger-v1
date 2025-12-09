@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -35,7 +36,7 @@ export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize
       )}
       onClick={() => onSelectionChange(unit.id, !isSelected)}
     >
-      <CardContent className="flex flex-col items-center justify-center p-2 h-full">
+      <CardContent className="flex flex-col items-center justify-center p-[1px] h-full">
         <Checkbox
           checked={isSelected}
           onCheckedChange={(checked) => onSelectionChange(unit.id, !!checked)}

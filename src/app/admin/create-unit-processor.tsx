@@ -176,6 +176,11 @@ export default function CreateUnitProcessor() {
             const storageRef = ref(storage, filePath);
             const uploadResult = await uploadBytes(storageRef, imageFile);
             imageUrl = await getDownloadURL(uploadResult.ref);
+
+            // Also save to badgerImgLib
+            const badgerPath = `users/${user.uid}/badgerImgLib/${Date.now()}-${imageFile.name}`;
+            const badgerRef = ref(storage, badgerPath);
+            await uploadBytes(badgerRef, imageFile);
         }
 
         const unitData = {
@@ -226,10 +231,10 @@ export default function CreateUnitProcessor() {
                         <Loader2 className="h-16 w-16 animate-spin text-primary" />
                       ) : (
                         <Image
-                          src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/600x400'}
+                          src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/1600x900'}
                           alt="Unit preview"
-                          width={600}
-                          height={400}
+                          width={1600}
+                          height={900}
                           className="object-contain rounded-md max-h-full w-auto"
                         />
                       )}

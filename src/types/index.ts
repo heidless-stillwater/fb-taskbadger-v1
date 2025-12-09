@@ -9,3 +9,19 @@ export type FileItem = {
 };
 
 export type GridSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+export type CustomUnit = {
+    id: string;
+    userId: string;
+    customUnitName: string;
+    customUnitSymbol: string;
+    customUnitImg?: string;
+    customUnitPrompt?: string;
+    customUnitType: string;
+    customUnitBase: string;
+    customUnitBaseQty: string;
+    timestamp: {
+        seconds: number;
+        nanoseconds: number;
+    }
+}

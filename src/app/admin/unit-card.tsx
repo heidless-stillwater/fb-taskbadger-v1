@@ -52,10 +52,10 @@ export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize
               className="object-contain rounded-sm"
             />
           ) : (
-             <div className="p-2 h-full w-full"><Ruler className="h-full w-full text-muted-foreground/50" /></div>
+             <div className="h-full w-full"><Ruler className="h-full w-full text-muted-foreground/50" /></div>
           )}
         </div>
-        <div className="text-center">
+        <div className="text-center w-full px-0">
             <p className={cn("font-semibold break-all", sizeClasses[gridSize].text)}>
                 {unit.customUnitName}
             </p>

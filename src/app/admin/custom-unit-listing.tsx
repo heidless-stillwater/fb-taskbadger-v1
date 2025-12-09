@@ -31,6 +31,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
+    AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
 const gridLayouts: Record<GridSize, string> = {
@@ -219,34 +220,35 @@ export default function CustomUnitListing() {
               <label htmlFor="select-all" className="text-sm font-medium">Select All</label>
           </div>
 
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center text-center py-24 rounded-lg border-2 border-dashed">
-              <Loader2 className="h-16 w-16 animate-spin text-primary" />
-              <h2 className="mt-4 text-xl font-semibold font-headline">Loading Units...</h2>
-              <p className="mt-2 text-muted-foreground">Please wait while we fetch your custom units.</p>
+          <div style={{ padding: '20px', backgroundColor: 'red' }}>
+            {isLoading ? (
+                <div className="flex flex-col items-center justify-center text-center py-24 rounded-lg border-2 border-dashed">
+                <Loader2 className="h-16 w-16 animate-spin text-primary" />
+                <h2 className="mt-4 text-xl font-semibold font-headline">Loading Units...</h2>
+                <p className="mt-2 text-muted-foreground">Please wait while we fetch your custom units.</p>
+                </div>
+            ) : !units || units.length === 0 ? (
+                <div className="flex flex-col items-center justify-center text-center py-24 rounded-lg border-2 border-dashed">
+                <ServerCrash className="h-16 w-16 text-muted-foreground" />
+                <h2 className="mt-4 text-xl font-semibold font-headline">No Custom Units Found</h2>
+                <p className="mt-2 text-muted-foreground">Create a new unit to see it here.</p>
+                </div>
+            ) : (
+                <div 
+                    className={`flex flex-wrap ${gridLayouts[gridSize]}`}
+                >
+                {units.map(unit => (
+                    <UnitCard
+                    key={unit.id}
+                    unit={unit as CustomUnit}
+                    isSelected={selectedUnits.has(unit.id)}
+                    onSelectionChange={handleSelectionChange}
+                    gridSize={gridSize}
+                    />
+                ))}
+                </div>
+            )}
             </div>
-          ) : !units || units.length === 0 ? (
-            <div className="flex flex-col items-center justify-center text-center py-24 rounded-lg border-2 border-dashed">
-              <ServerCrash className="h-16 w-16 text-muted-foreground" />
-              <h2 className="mt-4 text-xl font-semibold font-headline">No Custom Units Found</h2>
-              <p className="mt-2 text-muted-foreground">Create a new unit to see it here.</p>
-            </div>
-          ) : (
-            <div 
-                className={`flex flex-wrap ${gridLayouts[gridSize]}`}
-                style={{ backgroundColor: 'lime' }}
-            >
-              {units.map(unit => (
-                <UnitCard
-                  key={unit.id}
-                  unit={unit as CustomUnit}
-                  isSelected={selectedUnits.has(unit.id)}
-                  onSelectionChange={handleSelectionChange}
-                  gridSize={gridSize}
-                />
-              ))}
-            </div>
-          )}
         </CardContent>
       </Card>
       {editingUnit && (

@@ -17,11 +17,11 @@ type UnitCardProps = {
 };
 
 const sizeClasses = {
-    xs: { card: 'w-20 h-24', image: 'h-12', text: 'text-[10px]' },
-    sm: { card: 'w-28 h-32', image: 'h-16', text: 'text-xs' },
-    md: { card: 'w-36 h-40', image: 'h-20', text: 'text-xs' },
-    lg: { card: 'w-48 h-52', image: 'h-28', text: 'text-sm' },
-    xl: { card: 'w-60 h-64', image: 'h-36', text: 'text-base' },
+    xs: { card: 'w-20 h-28', image: 'h-16', text: 'text-[10px]' },
+    sm: { card: 'w-28 h-36', image: 'h-20', text: 'text-xs' },
+    md: { card: 'w-36 h-44', image: 'h-28', text: 'text-xs' },
+    lg: { card: 'w-48 h-56', image: 'h-36', text: 'text-sm' },
+    xl: { card: 'w-60 h-68', image: 'h-48', text: 'text-base' },
   };
 
 export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize }: UnitCardProps) {
@@ -36,7 +36,7 @@ export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize
       )}
       onClick={() => onSelectionChange(unit.id, !isSelected)}
     >
-      <CardContent className="flex flex-col items-center justify-center p-2 h-full">
+      <CardContent className="flex flex-col items-center justify-center p-0 h-full">
         <Checkbox
           checked={isSelected}
           onCheckedChange={(checked) => onSelectionChange(unit.id, !!checked)}
@@ -49,14 +49,14 @@ export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize
               src={unit.customUnitImg}
               alt={unit.customUnitName}
               fill
-              className="object-contain rounded-sm"
+              className="object-contain"
             />
           ) : (
-             <div className="p-2 h-full w-full"><Ruler className="h-full w-full text-muted-foreground/50" /></div>
+             <div className="p-0 h-full w-full"><Ruler className="h-full w-full text-muted-foreground/50" /></div>
           )}
         </div>
-        <div className="text-center w-full mt-2">
-            <p className={cn("font-semibold break-all", sizeClasses[gridSize].text)}>
+        <div className="text-center w-full mt-1 px-1">
+            <p className={cn("font-semibold break-all truncate", sizeClasses[gridSize].text)}>
                 {unit.customUnitName}
             </p>
             <p className={cn("text-muted-foreground break-all", sizeClasses[gridSize].text)}>

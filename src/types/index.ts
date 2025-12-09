@@ -1,7 +1,11 @@
-export type AppFile = {
+
+export type FileItem = {
   id: string;
   name: string;
+  type: 'image' | 'document' | 'video' | 'other' | 'folder';
   size: string;
-  uploadDate: Date;
-  type: string;
+  url: string;
+  lastModified: string;
 };
+
+export type GridSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';

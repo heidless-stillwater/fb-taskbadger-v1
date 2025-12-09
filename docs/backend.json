@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user account within the UniConverter application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "email"
+      ]
+    },
+    "ContactMessage": {
+      "title": "Contact Message",
+      "description": "Represents a message submitted through the contact form.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who sent the message."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the person submitting the form."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the person."
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject line of the message."
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the message from the user."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A one-sentence summary of the user's message."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "General Inquiry",
+            "Support Request",
+            "Feedback",
+            "Sales",
+            "Other"
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "Low",
+            "Medium",
+            "High"
+          ]
+        },
+        "suggested_department": {
+          "type": "string",
+          "description": "The internal department this request should be routed to."
+        },
+        "attachmentUrl": {
+          "type": "string",
+          "description": "The URL of the uploaded attachment in Firebase Storage.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "email",
+        "subject",
+        "message"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. The 'userId' path parameter corresponds to the Firebase Authentication UID, ensuring path-based ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The Firebase Authentication UID of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/tbContactMessages/{messageId}",
+        "definition": {
+          "entityName": "ContactMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ContactMessage"
+          },
+          "description": "Stores contact messages submitted by a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The UID of the user who owns this subcollection."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique ID for the contact message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to securely manage user data and application-specific information for UniConverter. It leverages path-based ownership for user profiles and segregates data based on access requirements to simplify security rules and ensure Authorization Independence. The structure enforces invariants like ownership through dedicated paths.\n\nSpecifically, user profiles are stored under `/users/{userId}` which allows straightforward security rules based on `request.auth.uid`. This ensures only the authenticated user can access their own profile.  The design uses Structural Segregation to maintain a homogeneous security posture.  All documents in a collection share the same security requirements, meaning no mixing of data with different access needs.  There are no collaborative entities, thus membership maps are not required at this time.\n\nThis design facilitates simple and robust security rules without relying on complex hierarchical authorization dependencies, thus making rules easier to debug and reason about."
+  }
+}
+
+    

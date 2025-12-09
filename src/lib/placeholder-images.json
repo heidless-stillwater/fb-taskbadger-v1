@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "home-hero",
+      "description": "Hero image for the home page",
+      "imageUrl": "https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxhYnN0cmFjdCUyMHRlY2h8ZW58MHx8fHwxNzY0OTUzNTA2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract tech"
+    },
+    {
+      "id": "convert-from",
+      "description": "Placeholder for 'from' unit",
+      "imageUrl": "https://images.unsplash.com/photo-1719244393382-accf59c07fb2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtZWFzdXJlbWVudCUyMHRvb2xzfGVufDB8fHx8MTc2NTAyMjk1MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "measurement tools"
+    },
+    {
+      "id": "convert-to",
+      "description": "Placeholder for 'to' unit",
+      "imageUrl": "https://images.unsplash.com/photo-1636279846638-5b356da14832?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxkaWdpdGFsJTIwbnVtYmVyc3xlbnwwfHx8fDE3NjQ5Nzk2MDF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "digital numbers"
+    },
+    {
+      "id": "file-1",
+      "description": "Thumbnail for a design file",
+      "imageUrl": "https://images.unsplash.com/photo-1557243962-0a093922933f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkZXNpZ24lMjBza2V0Y2h8ZW58MHx8fHwxNzY0OTQ5MDIzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "design sketch"
+    },
+    {
+      "id": "file-2",
+      "description": "Thumbnail for a report document",
+      "imageUrl": "https://images.unsplash.com/photo-1754304342299-c965654d4191?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZG9jdW1lbnQlMjBncmFwaHxlbnwwfHx8fDE3NjUwMjI5NTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "document graph"
+    },
+    {
+      "id": "file-3",
+      "description": "Thumbnail for a vacation photo",
+      "imageUrl": "https://images.unsplash.com/photo-1515404929826-76fff9fef6fe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxiZWFjaCUyMHN1bnNldHxlbnwwfHx8fDE3NjQ5MTA5MjB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beach sunset"
+    },
+    {
+      "id": "file-4",
+      "description": "Thumbnail for a project video",
+      "imageUrl": "https://images.unsplash.com/photo-1694878873245-de1db825e20f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx2aWRlbyUyMHBsYXl8ZW58MHx8fHwxNzY0OTM4MzE4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "video play"
+    },
+    {
+      "id": "file-5",
+      "description": "Thumbnail for a code snippet file",
+      "imageUrl": "https://images.unsplash.com/photo-1555680510-34daedadbdb1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y29kZSUyMGFic3RyYWN0fGVufDB8fHx8MTc2NDk4NTM1Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "code abstract"
+    },
+    {
+      "id": "file-6",
+      "description": "Thumbnail for a presentation",
+      "imageUrl": "https://images.unsplash.com/photo-1636690568786-7e83bd2bd789?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwcmVzZW50YXRpb24lMjBzbGlkZXxlbnwwfHx8fDE3NjUwMjI5NTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "presentation slide"
+    }
+  ]
 }

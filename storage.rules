@@ -1,0 +1,25 @@
+
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Rule 1: Allow users to read, write, and delete their own general files.
+    match /users/{userId}/files/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Rule 2: Allow users to write attachments for their contact messages.
+    // Attachments can be read by the user, but not easily enumerated.
+    match /users/{userId}/tb-message-attachments/{fileName} {
+      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Default deny: Disallow all other access to prevent unauthorized actions.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+    

@@ -140,7 +140,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     }
     setIsGenerating(true);
     try {
-      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt });
+      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || unitName });
       setPreviewImage(result.imageUrl);
       const file = dataURItoFile(result.imageUrl, `${unitName}-ai.png`);
       const dataTransfer = new DataTransfer();
@@ -165,20 +165,18 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
       let imageUrl = unit.customUnitImg;
       const imageFile = data.customUnitImgFile?.[0];
 
-      if (imageFile) {
-        const isNewImage = previewImage !== unit.customUnitImg;
-        if (isNewImage) {
-            // Save to general library
-            const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${Date.now()}-${data.customUnitName}-version.png`;
-            const badgerStorageRef = ref(storage, badgerImgLibPath);
-            await uploadBytes(badgerStorageRef, imageFile);
-            
-            // Save for the unit
-            const filePath = `users/${user.uid}/customUnitLib/${Date.now()}-${imageFile.name}`;
-            const storageRef = ref(storage, filePath);
-            const uploadResult = await uploadBytes(storageRef, imageFile);
-            imageUrl = await getDownloadURL(uploadResult.ref);
-        }
+      if (imageFile && previewImage !== unit.customUnitImg) {
+        const timestamp = Date.now();
+        // Save new image to custom unit library
+        const unitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${imageFile.name}`;
+        const unitStorageRef = ref(storage, unitImgPath);
+        const uploadResult = await uploadBytes(unitStorageRef, imageFile);
+        imageUrl = await getDownloadURL(uploadResult.ref);
+
+        // Also save as a new version in the general image library
+        const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${data.customUnitName}-version.png`;
+        const badgerStorageRef = ref(storage, badgerImgLibPath);
+        await uploadBytes(badgerStorageRef, imageFile);
       }
 
       const unitData = {
@@ -216,11 +214,12 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
         <div className="flex-1 overflow-y-auto pr-4">
         <Form {...form}>
           <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Column 1: Image Preview & Actions */}
               <div className="space-y-4">
                 <FormLabel>Preview Image</FormLabel>
                 <Card>
-                  <CardContent className="p-2 aspect-video flex items-center justify-center bg-muted/50 rounded-lg">
+                  <CardContent className="p-2 aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg">
                     {isGenerating ? (
                       <Loader2 className="h-16 w-16 animate-spin text-primary" />
                     ) : (
@@ -239,7 +238,6 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                   name="customUnitImgFile"
                   render={({ field: { onChange, ...fieldProps } }) => (
                     <FormItem>
-                      <FormLabel>Upload New Image</FormLabel>
                       <FormControl>
                         <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
                       </FormControl>
@@ -252,18 +250,20 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                     {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
                     Regenerate Image
                   </Button>
+                   <Button type="button" variant="secondary" className="flex-1" disabled>Save Image to Library</Button>
                 </div>
               </div>
 
+              {/* Column 2: Form Fields */}
               <div className="space-y-4">
-                <FormField control={form.control} name="customUnitName" render={({ field }) => (<FormItem><FormLabel>Unit Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
-                <FormField control={form.control} name="customUnitSymbol" render={({ field }) => (<FormItem><FormLabel>Unit Symbol</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField control={form.control} name="customUnitName" render={({ field }) => (<FormItem><FormLabel>Unit Name</FormLabel><FormControl><Input placeholder="e.g., Furlong" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField control={form.control} name="customUnitSymbol" render={({ field }) => (<FormItem><FormLabel>Unit Symbol</FormLabel><FormControl><Input placeholder="e.g., fur" {...field} /></FormControl><FormMessage /></FormItem>)} />
                 <div className="grid grid-cols-2 gap-4">
-                  <FormField control={form.control} name="customUnitType" render={({ field }) => (<FormItem><FormLabel>Unit Type</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent><SelectItem value="length">Length</SelectItem><SelectItem value="mass">Mass</SelectItem><SelectItem value="temperature">Temperature</SelectItem><SelectItem value="volume">Volume</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
-                  <FormField control={form.control} name="customUnitBase" render={({ field }) => (<FormItem><FormLabel>Base Unit</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl><SelectContent><SelectItem value="meters">Meters</SelectItem><SelectItem value="kilograms">Kilograms</SelectItem><SelectItem value="celsius">Celsius</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="customUnitType" render={({ field }) => (<FormItem><FormLabel>Unit Type</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select type"/></SelectTrigger></FormControl><SelectContent><SelectItem value="length">Length</SelectItem><SelectItem value="mass">Mass</SelectItem><SelectItem value="temperature">Temperature</SelectItem><SelectItem value="volume">Volume</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                  <FormField control={form.control} name="customUnitBase" render={({ field }) => (<FormItem><FormLabel>Base Unit</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select base"/></SelectTrigger></FormControl><SelectContent><SelectItem value="meters">Meters</SelectItem><SelectItem value="kilograms">Kilograms</SelectItem><SelectItem value="celsius">Celsius</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
                 </div>
-                <FormField control={form.control} name="customUnitBaseQty" render={({ field }) => (<FormItem><FormLabel>Base Qty</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                <FormField control={form.control} name="customUnitPrompt" render={({ field }) => (<FormItem><FormLabel>AI Prompt (Optional)</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField control={form.control} name="customUnitBaseQty" render={({ field }) => (<FormItem><FormLabel>Base Qty</FormLabel><FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                <FormField control={form.control} name="customUnitPrompt" render={({ field }) => (<FormItem><FormLabel>AI Prompt</FormLabel><FormControl><Textarea placeholder="Additional instructions for the AI image generator..." {...field} /></FormControl><FormMessage /></FormItem>)} />
               </div>
             </div>
           </form>

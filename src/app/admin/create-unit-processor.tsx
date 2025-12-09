@@ -138,7 +138,7 @@ export default function CreateUnitProcessor() {
     }
     setIsGenerating(true);
     try {
-      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt });
+      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || unitName });
       setPreviewImage(result.imageUrl);
       
       const fileName = `${unitName.replace(/\s+/g, '_')}-ai.png`;
@@ -172,15 +172,17 @@ export default function CreateUnitProcessor() {
         const imageFile = data.customUnitImgFile?.[0];
 
         if (imageFile) {
-            const filePath = `users/${user.uid}/customUnitLib/${Date.now()}-${imageFile.name}`;
-            const storageRef = ref(storage, filePath);
-            const uploadResult = await uploadBytes(storageRef, imageFile);
+            const timestamp = Date.now();
+            // Save to custom unit library
+            const unitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${imageFile.name}`;
+            const unitStorageRef = ref(storage, unitImgPath);
+            const uploadResult = await uploadBytes(unitStorageRef, imageFile);
             imageUrl = await getDownloadURL(uploadResult.ref);
 
-            // Also save to badgerImgLib
-            const badgerPath = `users/${user.uid}/badgerImgLib/${Date.now()}-${imageFile.name}`;
-            const badgerRef = ref(storage, badgerPath);
-            await uploadBytes(badgerRef, imageFile);
+            // Also save to general image library
+            const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${imageFile.name}`;
+            const badgerStorageRef = ref(storage, badgerImgLibPath);
+            await uploadBytes(badgerStorageRef, imageFile);
         }
 
         const unitData = {
@@ -226,7 +228,7 @@ export default function CreateUnitProcessor() {
                 <div className="space-y-4">
                   <FormLabel>Preview Image</FormLabel>
                   <Card>
-                    <CardContent className="p-2 aspect-video flex items-center justify-center bg-muted/50 rounded-lg">
+                    <CardContent className="p-2 aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg">
                       {isGenerating ? (
                         <Loader2 className="h-16 w-16 animate-spin text-primary" />
                       ) : (
@@ -245,7 +247,6 @@ export default function CreateUnitProcessor() {
                     name="customUnitImgFile"
                     render={({ field: { onChange, ...fieldProps } }) => (
                         <FormItem>
-                            <FormLabel>Upload Image</FormLabel>
                             <FormControl>
                                 <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
                             </FormControl>
@@ -346,7 +347,7 @@ export default function CreateUnitProcessor() {
                     name="customUnitPrompt"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>AI Prompt (Optional)</FormLabel>
+                        <FormLabel>AI Prompt</FormLabel>
                         <FormControl>
                             <Textarea placeholder="Additional instructions for the AI image generator, e.g., 'in the style of a medieval manuscript'." {...field} />
                         </FormControl>

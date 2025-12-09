@@ -139,6 +139,49 @@
         "customUnitBaseQty",
         "timestamp"
       ]
+    },
+    "ImageLibraryItem": {
+      "title": "Image Library Item",
+      "description": "Represents an image in the user's personal library.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who owns the image."
+        },
+        "libImgName": {
+          "type": "string",
+          "description": "The name of the image."
+        },
+        "libImgCategory": {
+          "type": "string",
+          "description": "An optional category for the image."
+        },
+        "libImg": {
+          "type": "string",
+          "description": "URL of the image in Firebase Storage.",
+          "format": "uri"
+        },
+        "libPrompt": {
+          "type": "string",
+          "description": "The AI prompt used to generate the image, if any."
+        },
+        "libImgDesc": {
+          "type": "string",
+          "description": "An optional description for the image."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The server timestamp of when the image was added.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "libImgName",
+        "libImg",
+        "timestamp"
+      ]
     }
   },
   "auth": {
@@ -201,6 +244,26 @@
             {
               "name": "unitId",
               "description": "The unique ID for the custom unit."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/badgerImgLib/{imageId}",
+        "definition": {
+          "entityName": "ImageLibraryItem",
+          "schema": {
+            "$ref": "#/backend/entities/ImageLibraryItem"
+          },
+          "description": "Stores a user's personal image library.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The UID of the user who owns this image library."
+            },
+            {
+              "name": "imageId",
+              "description": "The unique ID for the library image."
             }
           ]
         }

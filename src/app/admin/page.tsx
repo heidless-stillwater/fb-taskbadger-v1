@@ -4,6 +4,7 @@
 import BuildCustomUnitForm from './build-custom-unit-form';
 import CreateUnitProcessor from './create-unit-processor';
 import CustomUnitListing from './custom-unit-listing';
+import ImgLibProcessor from './img-lib-processor';
 import * as React from 'react';
 
 // This component ensures that form-heavy components are only rendered on the client side,
@@ -30,10 +31,12 @@ function AdminPageClient() {
                         <BuildCustomUnitForm />
                         <CreateUnitProcessor />
                         <CustomUnitListing />
+                        <ImgLibProcessor />
                     </>
                 ) : (
                     <>
                         <div className="h-48 w-full animate-pulse rounded-lg bg-muted"></div>
+                        <div className="h-96 w-full animate-pulse rounded-lg bg-muted"></div>
                         <div className="h-96 w-full animate-pulse rounded-lg bg-muted"></div>
                         <div className="h-96 w-full animate-pulse rounded-lg bg-muted"></div>
                     </>

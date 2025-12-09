@@ -25,3 +25,17 @@ export type CustomUnit = {
         nanoseconds: number;
     }
 }
+
+export type ImageLibraryItem = {
+    id: string;
+    userId: string;
+    libImgName: string;
+    libImgCategory?: string;
+    libImg: string;
+    libPrompt?: string;
+    libImgDesc?: string;
+    timestamp: {
+        seconds: number;
+        nanoseconds: number;
+    }
+}

@@ -95,6 +95,17 @@ service cloud.firestore {
 
         return hasRequiredFields && hasValidImage;
       }
+    
+    /**
+     * Validates the data for a new image library item.
+     */
+    function hasValidImageLibraryData(userId) {
+        let item = request.resource.data;
+        return item.userId == userId
+            && item.libImgName is string && item.libImgName.size() > 0
+            && item.libImg is string && item.libImg.startsWith('https://firebasestorage.googleapis.com/')
+            && item.timestamp == request.time;
+    }
 
     /**
      * Validates data integrity on document update.
@@ -149,6 +160,18 @@ service cloud.firestore {
         allow create: if isOwner(userId) && hasValidCustomUnitData(userId);
         allow update: if isOwner(userId); // Simplified update rule
         allow delete: if isOwner(userId);
+      }
+
+      /**
+       * @description
+       *  Secures a user's image library. Only the owner can manage their own images.
+       * @path
+       * /users/{userId}/badgerImgLib/{imageId}
+       */
+      match /badgerImgLib/{imageId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidImageLibraryData(userId);
+        allow update, delete: if isOwner(userId);
       }
     }
   }

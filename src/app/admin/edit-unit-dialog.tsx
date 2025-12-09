@@ -146,7 +146,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
       const dataTransfer = new DataTransfer();
       dataTransfer.items.add(file);
       form.setValue('customUnitImgFile', dataTransfer.files);
-    } catch (error) => {
+    } catch (error) {
       console.error('Error generating image:', error);
       toast({ variant: 'destructive', title: 'AI Image Generation Failed' });
     } finally {

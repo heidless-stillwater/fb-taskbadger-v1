@@ -270,7 +270,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
           </DialogDescription>
         </DialogHeader>
         <div className="flex-1 overflow-y-auto pr-6 -mr-6">
-            <div className="p-5 bg-muted/50 rounded-lg">
+            <div style={{ padding: '20px', backgroundColor: 'red' }}>
                 <Form {...form}>
                 <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -347,6 +347,11 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                         <FormField control={form.control} name="customUnitBaseQty" render={({ field }) => (<FormItem><FormLabel>Base Qty</FormLabel><FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     </div>
                     </div>
+                    <div className="pt-4">
+                        <Button type="submit" form="edit-unit-form" size="lg" disabled={isSubmitting} className="w-full">
+                            {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save Changes'}
+                        </Button>
+                    </div>
                 </form>
                 </Form>
             </div>
@@ -361,3 +366,5 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     </Dialog>
   );
 }
+
+    

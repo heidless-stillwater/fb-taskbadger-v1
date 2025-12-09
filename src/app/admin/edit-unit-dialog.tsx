@@ -88,23 +88,9 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isGenerating, setIsGenerating] = React.useState(false);
-  const [previewImage, setPreviewImage = React.useState<string | null>(unit.customUnitImg || null);
+  const [previewImage, setPreviewImage] = React.useState<string | null>(unit.customUnitImg || null);
   const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(FormSchema),
-    // Ensures that defaultValues are always defined strings to prevent uncontrolled->controlled error
-    defaultValues: {
-      customUnitName: unit.customUnitName || '',
-      customUnitSymbol: unit.customUnitSymbol || '',
-      customUnitType: unit.customUnitType || 'length',
-      customUnitBase: unit.customUnitBase || 'meters',
-      customUnitBaseQty: unit.customUnitBaseQty || '',
-      customUnitPrompt: unit.customUnitPrompt || '',
-      customUnitImgFile: undefined,
-    },
-  });
-  
   const formDefaultValues = React.useMemo(() => ({
     customUnitName: unit.customUnitName || '',
     customUnitSymbol: unit.customUnitSymbol || '',
@@ -114,6 +100,11 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     customUnitPrompt: unit.customUnitPrompt || '',
     customUnitImgFile: undefined,
   }), [unit]);
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: formDefaultValues,
+  });
 
   React.useEffect(() => {
     form.reset(formDefaultValues);
@@ -205,6 +196,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
 
       toast({ title: 'Unit Updated!', description: `Successfully updated '${data.customUnitName}'.` });
       onClose();
+      form.reset(formDefaultValues);
     } catch (error) {
       console.error('Error updating unit:', error);
       toast({ title: 'Error', description: 'Failed to update custom unit.', variant: 'destructive' });
@@ -227,7 +219,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
             <Form {...form}>
               <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {/* Column 1: Image Preview and Actions */}
+                  
                   <div className="space-y-4">
                       <FormLabel>Preview Image</FormLabel>
                       <Card>
@@ -270,7 +262,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                     </div>
                   </div>
 
-                  {/* Column 2: Form Fields */}
+                  
                   <div className="space-y-4">
                     <FormField control={form.control} name="customUnitName" render={({ field }) => (<FormItem><FormLabel>Unit Name</FormLabel><FormControl><Input placeholder="e.g., Furlong" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="customUnitSymbol" render={({ field }) => (<FormItem><FormLabel>Unit Symbol</FormLabel><FormControl><Input placeholder="e.g., fur" {...field} /></FormControl><FormMessage /></FormItem>)} />
@@ -309,5 +301,3 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     </Dialog>
   );
 }
-
-    

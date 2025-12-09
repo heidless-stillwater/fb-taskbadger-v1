@@ -87,6 +87,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isGenerating, setIsGenerating] = React.useState(false);
+  const [isSavingImage, setIsSavingImage] = React.useState(false);
   const [previewImage, setPreviewImage] = React.useState<string | null>(unit.customUnitImg || null);
   const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
 
@@ -153,6 +154,43 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     }
   };
 
+  const handleSaveImage = async () => {
+    if (!user) {
+      toast({ title: 'Authentication Required', variant: 'destructive' });
+      return;
+    }
+    const imageFile = form.getValues('customUnitImgFile')?.[0];
+    if (!imageFile) {
+      toast({ title: 'No New Image to Save', description: 'Generate or upload a new image first.', variant: 'destructive' });
+      return;
+    }
+    setIsSavingImage(true);
+    try {
+      const timestamp = Date.now();
+      const fileName = form.getValues('customUnitName') || unit.customUnitName || 'new-image';
+      const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${fileName.replace(/\s+/g, '_')}.png`;
+      const badgerStorageRef = ref(storage, badgerImgLibPath);
+      await uploadBytes(badgerStorageRef, imageFile);
+      const imageUrl = await getDownloadURL(badgerStorageRef);
+
+      const badgerImgLibColRef = collection(firestore, 'users', user.uid, 'badgerImgLib');
+      await addDocumentNonBlocking(badgerImgLibColRef, {
+        userId: user.uid,
+        libImgName: `${fileName} (from unit)`,
+        libImg: imageUrl,
+        libPrompt: form.getValues('customUnitPrompt') || '',
+        timestamp: serverTimestamp(),
+      });
+      toast({ title: 'Image Saved!', description: 'The new image has been saved to your library.' });
+    } catch (error) {
+      console.error("Error saving image to library:", error);
+      toast({ title: 'Save Failed', description: 'Could not save image to library.', variant: 'destructive' });
+    } finally {
+      setIsSavingImage(false);
+    }
+  };
+
+
   async function onSubmit(data: FormValues) {
     if (!user) {
       toast({ title: 'Authentication Required', variant: 'destructive' });
@@ -166,17 +204,17 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
 
       if (imageFile && previewImage !== unit.customUnitImg) {
         const timestamp = Date.now();
-        const newFileName = `${data.customUnitName.replace(/\s+/g, '_')}-version.png`;
-        
-        // Save new image to custom unit library
-        const unitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${newFileName}`;
-        const unitStorageRef = ref(storage, unitImgPath);
+        const unitName = data.customUnitName.replace(/\s+/g, '_');
+
+        // Save new image to custom unit library folder
+        const newUnitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${unitName}-version.png`;
+        const unitStorageRef = ref(storage, newUnitImgPath);
         const uploadResult = await uploadBytes(unitStorageRef, imageFile);
         imageUrl = await getDownloadURL(uploadResult.ref);
 
         // Also save as a new version in the general image library
-        const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${newFileName}`;
-        const badgerStorageRef = ref(storage, badgerImgLibPath);
+        const newBadgerImgPath = `users/${user.uid}/badgerImgLib/${timestamp}-${unitName}-version.png`;
+        const badgerStorageRef = ref(storage, newBadgerImgPath);
         await uploadBytes(badgerStorageRef, imageFile);
       }
 
@@ -191,7 +229,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
       };
 
       const docRef = doc(firestore, 'users', user.uid, 'customUnitLib', unit.id);
-      updateDocumentNonBlocking(docRef, unitData);
+      await updateDocumentNonBlocking(docRef, unitData);
 
       toast({ title: 'Unit Updated!', description: `Successfully updated '${data.customUnitName}'.` });
       onClose();
@@ -216,7 +254,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
             <Form {...form}>
               <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  
+                  {/* Column 1 */}
                   <div className="space-y-4">
                       <FormLabel>Preview Image</FormLabel>
                       <Card>
@@ -251,26 +289,28 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                         )}
                     />
                     <div className="flex gap-2">
-                        <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="w-3/4">
+                        <Button type="button" onClick={handleGenerateImage} disabled={isGenerating || isSubmitting} className="w-3/4">
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
                             Regenerate Image
                         </Button>
-                        <Button type="button" variant="secondary" className="w-1/4" disabled>Save Image</Button>
+                         <Button type="button" onClick={handleSaveImage} variant="secondary" className="w-1/4" disabled={isSavingImage || isSubmitting}>
+                           {isSavingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save Img'}
+                        </Button>
                     </div>
                   </div>
 
-                  
+                  {/* Column 2 */}
                   <div className="space-y-4">
                     <FormField control={form.control} name="customUnitName" render={({ field }) => (<FormItem><FormLabel>Unit Name</FormLabel><FormControl><Input placeholder="e.g., Furlong" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField control={form.control} name="customUnitSymbol" render={({ field }) => (<FormItem><FormLabel>Unit Symbol</FormLabel><FormControl><Input placeholder="e.g., fur" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     <FormField
                         control={form.control}
                         name="customUnitImgFile"
-                        render={({ field: { onChange, ...fieldProps } }) => (
+                        render={({ field: { onChange, value, ...fieldProps } }) => (
                             <FormItem>
                                 <FormLabel>Unit Image</FormLabel>
                                 <FormControl>
-                                    <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} value={''}/>
+                                    <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
                                 </FormControl>
                                 <FormDescription>Upload a new image to replace the current one.</FormDescription>
                                 <FormMessage />
@@ -283,11 +323,6 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                     </div>
                     <FormField control={form.control} name="customUnitBaseQty" render={({ field }) => (<FormItem><FormLabel>Base Qty</FormLabel><FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl><FormMessage /></FormItem>)} />
                   </div>
-                </div>
-                 <div className="pt-4">
-                     <Button type="submit" form="edit-unit-form" size="lg" disabled={isSubmitting} className="w-full">
-                        {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save Changes'}
-                    </Button>
                 </div>
               </form>
             </Form>

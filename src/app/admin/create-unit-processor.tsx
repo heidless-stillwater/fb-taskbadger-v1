@@ -94,6 +94,7 @@ export default function CreateUnitProcessor() {
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isGenerating, setIsGenerating] = React.useState(false);
+  const [isSavingImage, setIsSavingImage] = React.useState(false);
   const [previewImage, setPreviewImage] = React.useState<string | null>(null);
   const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
 
@@ -121,11 +122,10 @@ export default function CreateUnitProcessor() {
             description: "Please select a valid image file (jpg, png, webp)."
         })
       }
-    } else {
-        // When file is cleared, reset to default
+    } else if (!form.formState.isSubmitSuccessful) {
         setPreviewImage(null);
     }
-  }, [watchImageFile, toast]);
+  }, [watchImageFile, toast, form.formState.isSubmitSuccessful]);
 
   const handleGenerateImage = async () => {
     if (!user) {
@@ -145,7 +145,7 @@ export default function CreateUnitProcessor() {
     }
     setIsGenerating(true);
     try {
-      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || unitName });
+      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || '' });
       setPreviewImage(result.imageUrl);
       
       const fileName = `${unitName.replace(/\s+/g, '_')}-ai.png`;
@@ -154,11 +154,6 @@ export default function CreateUnitProcessor() {
       const dataTransfer = new DataTransfer();
       dataTransfer.items.add(file);
       form.setValue('customUnitImgFile', dataTransfer.files);
-
-      // Upload to a temporary path to get URL for the form logic, will be moved on submit
-      const tempPath = `users/${user.uid}/tb-Custom-Units-AI/${Date.now()}-generated-${fileName}`;
-      const tempStorageRef = ref(storage, tempPath);
-      await uploadBytes(tempStorageRef, file);
       
     } catch (error) {
       console.error('Error generating image:', error);
@@ -169,6 +164,42 @@ export default function CreateUnitProcessor() {
       });
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handleSaveImage = async () => {
+    if (!user) {
+      toast({ title: 'Authentication Required', variant: 'destructive' });
+      return;
+    }
+    const imageFile = form.getValues('customUnitImgFile')?.[0];
+    if (!imageFile) {
+      toast({ title: 'No Image to Save', description: 'Please upload or generate an image first.', variant: 'destructive' });
+      return;
+    }
+    setIsSavingImage(true);
+    try {
+      const timestamp = Date.now();
+      const fileName = form.getValues('customUnitName') || 'new-image';
+      const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${fileName.replace(/\s+/g, '_')}.png`;
+      const badgerStorageRef = ref(storage, badgerImgLibPath);
+      await uploadBytes(badgerStorageRef, imageFile);
+      const imageUrl = await getDownloadURL(badgerStorageRef);
+
+      const badgerImgLibColRef = collection(firestore, 'users', user.uid, 'badgerImgLib');
+      await addDocumentNonBlocking(badgerImgLibColRef, {
+        userId: user.uid,
+        libImgName: fileName,
+        libImg: imageUrl,
+        libPrompt: form.getValues('customUnitPrompt') || '',
+        timestamp: serverTimestamp(),
+      });
+      toast({ title: 'Image Saved!', description: 'The preview image has been saved to your library.' });
+    } catch (error) {
+      console.error("Error saving image to library:", error);
+      toast({ title: 'Save Failed', description: 'Could not save image to library.', variant: 'destructive' });
+    } finally {
+      setIsSavingImage(false);
     }
   };
   
@@ -274,11 +305,13 @@ export default function CreateUnitProcessor() {
                           )}
                       />
                       <div className="flex gap-2">
-                        <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="w-3/4">
+                        <Button type="button" onClick={handleGenerateImage} disabled={isGenerating || isSubmitting} className="w-3/4">
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
                             Gen Image with AI
                         </Button>
-                        <Button type="button" variant="secondary" className="w-1/4" disabled>Save</Button>
+                        <Button type="button" onClick={handleSaveImage} variant="secondary" className="w-1/4" disabled={isSavingImage || isSubmitting}>
+                           {isSavingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save Img'}
+                        </Button>
                     </div>
                   </div>
 
@@ -309,11 +342,11 @@ export default function CreateUnitProcessor() {
                     <FormField
                       control={form.control}
                       name="customUnitImgFile"
-                      render={({ field: { onChange, ...fieldProps } }) => (
+                      render={({ field: { onChange, value, ...fieldProps } }) => (
                           <FormItem>
                               <FormLabel>Unit Image</FormLabel>
                               <FormControl>
-                                  <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} value={''}/>
+                                  <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
                               </FormControl>
                               <FormDescription>Upload an image for your unit.</FormDescription>
                               <FormMessage />

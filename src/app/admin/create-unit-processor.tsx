@@ -125,6 +125,10 @@ export default function CreateUnitProcessor() {
   }, [watchImageFile, toast]);
 
   const handleGenerateImage = async () => {
+    if (!user) {
+      toast({ title: 'Authentication Required', variant: 'destructive' });
+      return;
+    }
     const unitName = form.getValues('customUnitName');
     const aiPrompt = form.getValues('customUnitPrompt');
 
@@ -147,6 +151,14 @@ export default function CreateUnitProcessor() {
       const dataTransfer = new DataTransfer();
       dataTransfer.items.add(file);
       form.setValue('customUnitImgFile', dataTransfer.files);
+
+      // Upload to a temporary path to get URL for the form logic, will be moved on submit
+      const tempPath = `users/${user.uid}/tb-Custom-Units-AI/${Date.now()}-generated-${fileName}`;
+      const tempStorageRef = ref(storage, tempPath);
+      const uploadResult = await uploadBytes(tempStorageRef, file);
+      const downloadUrl = await getDownloadURL(uploadResult.ref);
+      
+      // Note: This URL is now available if needed, but the file object in the form is the primary source of truth for submission.
 
     } catch (error) {
       console.error('Error generating image:', error);
@@ -173,14 +185,15 @@ export default function CreateUnitProcessor() {
 
         if (imageFile) {
             const timestamp = Date.now();
+            const fileName = imageFile.name;
             // Save to custom unit library
-            const unitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${imageFile.name}`;
+            const unitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${fileName}`;
             const unitStorageRef = ref(storage, unitImgPath);
             const uploadResult = await uploadBytes(unitStorageRef, imageFile);
             imageUrl = await getDownloadURL(uploadResult.ref);
 
             // Also save to general image library
-            const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${imageFile.name}`;
+            const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${fileName}`;
             const badgerStorageRef = ref(storage, badgerImgLibPath);
             await uploadBytes(badgerStorageRef, imageFile);
         }
@@ -220,7 +233,7 @@ export default function CreateUnitProcessor() {
     <Accordion type="single" collapsible defaultValue="item-1">
       <AccordionItem value="item-1">
         <AccordionTrigger className="text-xl font-headline">Create New Unit</AccordionTrigger>
-        <AccordionContent style={{ backgroundColor: 'red' }}>
+        <AccordionContent style={{ backgroundColor: 'red', padding: '5px' }}>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

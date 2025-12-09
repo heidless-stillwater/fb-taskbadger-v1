@@ -34,10 +34,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { doc, serverTimestamp } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 import Image from 'next/image';
 import { generateUnitImage } from '@/ai/flows/unit-image-flow';
-import { Loader2, Wand2, X } from 'lucide-react';
+import { Loader2, Wand2 } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { CustomUnit } from '@/types';
 
@@ -167,10 +167,10 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
 
       if (imageFile && previewImage !== unit.customUnitImg) {
         const timestamp = Date.now();
-        const newFileName = `${data.customUnitName.replace(/\s+/g, '_')}-version.png`
+        const newFileName = `${data.customUnitName.replace(/\s+/g, '_')}-version.png`;
         
         // Save new image to custom unit library
-        const unitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${imageFile.name}`;
+        const unitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${newFileName}`;
         const unitStorageRef = ref(storage, unitImgPath);
         const uploadResult = await uploadBytes(unitStorageRef, imageFile);
         imageUrl = await getDownloadURL(uploadResult.ref);

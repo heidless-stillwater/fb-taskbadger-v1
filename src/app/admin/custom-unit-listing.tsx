@@ -216,7 +216,7 @@ export default function CustomUnitListing() {
           ) : (
             <div 
                 className={`flex flex-wrap justify-center sm:justify-start m-[10px] p-[10px] ${gridLayouts[gridSize]}`}
-                style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)' }}
+                style={{ backgroundColor: 'lime' }}
             >
               {units.map(unit => (
                 <UnitCard

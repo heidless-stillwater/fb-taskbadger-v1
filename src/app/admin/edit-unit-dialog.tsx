@@ -219,8 +219,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
             Modify the details for &quot;{unit.customUnitName}&quot;.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto pr-6">
-          <div style={{ backgroundColor: 'red', padding: '5px' }}>
+        <div className="flex-1 overflow-y-auto pr-2" style={{ backgroundColor: 'red', padding: '20px' }}>
           <Form {...form}>
             <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -267,7 +266,6 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                   </div>
                 </div>
 
-
                 {/* Column 2: Form Fields */}
                 <div className="space-y-4">
                   <FormField control={form.control} name="customUnitName" render={({ field }) => (<FormItem><FormLabel>Unit Name</FormLabel><FormControl><Input placeholder="e.g., Furlong" {...field} /></FormControl><FormMessage /></FormItem>)} />
@@ -295,11 +293,10 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
               </div>
             </form>
           </Form>
-          </div>
         </div>
         <DialogFooter className="pt-4 border-t">
             <Button variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit" form="edit-unit-form" disabled={isSubmitting}>
+            <Button type="submit" form="edit-unit-form" disabled={isSubmitting} className="w-full sm:w-auto">
                 {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save Changes'}
             </Button>
         </DialogFooter>
@@ -307,5 +304,3 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     </Dialog>
   );
 }
-
-    

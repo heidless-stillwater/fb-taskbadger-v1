@@ -233,7 +233,7 @@ export default function CreateUnitProcessor() {
       <AccordionItem value="item-1">
         <AccordionTrigger className="text-xl font-headline">Create New Unit</AccordionTrigger>
         <AccordionContent>
-          <div style={{ backgroundColor: 'red', padding: '5px' }}>
+          <div style={{ backgroundColor: 'red', padding: '20px' }}>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -388,5 +388,3 @@ export default function CreateUnitProcessor() {
     </Accordion>
   );
 }
-
-    

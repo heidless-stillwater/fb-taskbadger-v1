@@ -146,7 +146,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
       const dataTransfer = new DataTransfer();
       dataTransfer.items.add(file);
       form.setValue('customUnitImgFile', dataTransfer.files);
-    } catch (error) {
+    } catch (error) => {
       console.error('Error generating image:', error);
       toast({ variant: 'destructive', title: 'AI Image Generation Failed' });
     } finally {
@@ -167,6 +167,8 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
 
       if (imageFile && previewImage !== unit.customUnitImg) {
         const timestamp = Date.now();
+        const newFileName = `${data.customUnitName.replace(/\s+/g, '_')}-version.png`
+        
         // Save new image to custom unit library
         const unitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${imageFile.name}`;
         const unitStorageRef = ref(storage, unitImgPath);
@@ -174,7 +176,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
         imageUrl = await getDownloadURL(uploadResult.ref);
 
         // Also save as a new version in the general image library
-        const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${data.customUnitName}-version.png`;
+        const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${newFileName}`;
         const badgerStorageRef = ref(storage, badgerImgLibPath);
         await uploadBytes(badgerStorageRef, imageFile);
       }
@@ -219,29 +221,32 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
               <div className="space-y-4">
                 <FormLabel>Preview Image</FormLabel>
                 <Card>
-                  <CardContent className="p-2 aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg">
-                    {isGenerating ? (
-                      <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                    ) : (
-                      <Image
-                        src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/1600x900'}
-                        alt="Unit preview"
-                        width={1600}
-                        height={900}
-                        className="object-contain rounded-md max-h-full w-auto"
-                      />
-                    )}
-                  </CardContent>
+                    <CardContent className="p-0">
+                      <div className="aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden">
+                        {isGenerating ? (
+                          <Loader2 className="h-16 w-16 animate-spin text-primary" />
+                        ) : (
+                          <Image
+                            src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/1600x900'}
+                            alt="Unit preview"
+                            width={1600}
+                            height={900}
+                            className="object-cover w-full h-full"
+                          />
+                        )}
+                      </div>
+                    </CardContent>
                 </Card>
                 <FormField
                   control={form.control}
                   name="customUnitImgFile"
                   render={({ field: { onChange, ...fieldProps } }) => (
                     <FormItem>
-                      <FormControl>
-                        <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
-                      </FormControl>
-                      <FormMessage />
+                        <FormLabel>Unit Image</FormLabel>
+                        <FormControl>
+                            <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
+                        </FormControl>
+                        <FormMessage />
                     </FormItem>
                   )}
                 />

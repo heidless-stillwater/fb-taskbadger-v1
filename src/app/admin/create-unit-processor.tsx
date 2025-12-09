@@ -220,7 +220,7 @@ export default function CreateUnitProcessor() {
     <Accordion type="single" collapsible defaultValue="item-1">
       <AccordionItem value="item-1">
         <AccordionTrigger className="text-xl font-headline">Create New Unit</AccordionTrigger>
-        <AccordionContent>
+        <AccordionContent style={{ backgroundColor: 'red' }}>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -228,18 +228,20 @@ export default function CreateUnitProcessor() {
                 <div className="space-y-4">
                   <FormLabel>Preview Image</FormLabel>
                   <Card>
-                    <CardContent className="p-2 aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg">
-                      {isGenerating ? (
-                        <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                      ) : (
-                        <Image
-                          src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/1600x900'}
-                          alt="Unit preview"
-                          width={1600}
-                          height={900}
-                          className="object-contain rounded-md max-h-full w-auto"
-                        />
-                      )}
+                    <CardContent className="p-0">
+                      <div className="aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden">
+                        {isGenerating ? (
+                          <Loader2 className="h-16 w-16 animate-spin text-primary" />
+                        ) : (
+                          <Image
+                            src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/1600x900'}
+                            alt="Unit preview"
+                            width={1600}
+                            height={900}
+                            className="object-cover w-full h-full"
+                          />
+                        )}
+                      </div>
                     </CardContent>
                   </Card>
                    <FormField
@@ -247,6 +249,7 @@ export default function CreateUnitProcessor() {
                     name="customUnitImgFile"
                     render={({ field: { onChange, ...fieldProps } }) => (
                         <FormItem>
+                            <FormLabel>Unit Image</FormLabel>
                             <FormControl>
                                 <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
                             </FormControl>

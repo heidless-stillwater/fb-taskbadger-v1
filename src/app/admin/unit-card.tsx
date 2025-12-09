@@ -36,11 +36,11 @@ export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize
       )}
       onClick={() => onSelectionChange(unit.id, !isSelected)}
     >
-      <CardContent className="flex flex-col items-center justify-start p-2 h-full">
+      <CardContent className="flex flex-col items-center justify-start p-0 h-full">
         <Checkbox
           checked={isSelected}
           onCheckedChange={(checked) => onSelectionChange(unit.id, !!checked)}
-          className="absolute top-2 left-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
+          className="absolute top-2 left-2 z-10 bg-background/80 hover:bg-background transition-opacity"
           aria-label={`Select ${unit.customUnitName}`}
         />
         <div className={cn("relative w-full flex items-center justify-center", sizeClasses[gridSize].image)}>

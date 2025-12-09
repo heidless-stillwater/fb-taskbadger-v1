@@ -5,7 +5,7 @@ import type { GridSize } from '@/types';
 import type { CustomUnit } from '@/types';
 import { useFirebase, useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { getStorage, ref, listAll, getDownloadURL, getMetadata, deleteObject } from 'firebase/storage';
-import { collection } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import {
   DropdownMenu,
@@ -22,6 +22,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { LayoutGrid, Download, Trash2, ServerCrash, Loader2, Pencil } from 'lucide-react';
 import UnitCard from './unit-card';
 import EditUnitDialog from './edit-unit-dialog';
+import { deleteDocumentNonBlocking } from '@/firebase';
 
 const gridLayouts: Record<GridSize, string> = {
   xs: "gap-2",
@@ -90,22 +91,15 @@ export default function CustomUnitListing() {
     
     // For now, we just delete firestore docs. Deleting images is more complex.
     const deletePromises = unitsToDelete.map(unitId => {
+      const docRef = doc(firestore, `users/${user.uid}/customUnitLib/${unitId}`);
       // In a real app, you'd also delete the associated image from storage
-      return new Promise<void>((resolve, reject) => {
-        // Construct doc ref and call delete
-        const docRef = ref(firestore, `users/${user.uid}/customUnitLib/${unitId}`);
-        // deleteDocumentNonBlocking(docRef); // Assuming this function exists
-        resolve();
-      });
+      return deleteDocumentNonBlocking(docRef);
     });
 
     try {
-      // This is a placeholder as we don't have deleteDocumentNonBlocking yet
-      toast({ title: "Deletion not implemented", description: "This is a placeholder.", variant: "destructive" });
-
-      // After real deletion:
-      // toast({ title: "Units Deleted", description: "The selected units have been removed." });
-      // setSelectedUnits(new Set());
+      await Promise.all(deletePromises);
+      toast({ title: "Units Deleted", description: "The selected units have been removed." });
+      setSelectedUnits(new Set());
     } catch (error) {
       console.error("Delete failed:", error);
       toast({ title: "Delete Failed", description: "Could not delete selected units.", variant: "destructive" });
@@ -184,7 +178,7 @@ export default function CustomUnitListing() {
                 <Button variant="outline" onClick={handleDownload}>
                   <Download className="mr-2 h-4 w-4" />({numSelected})
                 </Button>
-                <Button variant="destructive" onClick={handleDelete} disabled>
+                <Button variant="destructive" onClick={handleDelete}>
                   <Trash2 className="mr-2 h-4 w-4" />({numSelected})
                 </Button>
               </>

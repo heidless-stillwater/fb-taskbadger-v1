@@ -133,6 +133,10 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
   }, [watchImageFile, toast]);
 
   const handleGenerateImage = async () => {
+    if (!user) {
+      toast({ title: 'Authentication Required', variant: 'destructive' });
+      return;
+    }
     const unitName = form.getValues('customUnitName');
     const aiPrompt = form.getValues('customUnitPrompt');
     if (!unitName) {
@@ -214,14 +218,14 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
             Modify the details for &quot;{unit.customUnitName}&quot;.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto pr-4" style={{ backgroundColor: 'red', padding: '5px' }}>
+        <div className="flex-1 overflow-y-auto pr-6" style={{ backgroundColor: 'red', padding: '5px' }}>
         <Form {...form}>
           <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Column 1: Image Preview & Actions */}
-              <div className="space-y-4">
-                  <FormLabel>Preview Image</FormLabel>
-                  <Card>
+               {/* Column 1: Image Preview & Actions */}
+               <div className="space-y-4">
+                   <FormLabel>Preview Image</FormLabel>
+                   <Card>
                     <CardContent className="p-0">
                       <div className="aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden">
                         {isGenerating ? (
@@ -238,7 +242,8 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                       </div>
                     </CardContent>
                   </Card>
-                   <FormField
+
+                  <FormField
                     control={form.control}
                     name="customUnitImgFile"
                     render={({ field: { onChange, ...fieldProps } }) => (
@@ -247,32 +252,33 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                             <FormControl>
                                 <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
                             </FormControl>
+                            <FormDescription>Upload a new image to replace the current one.</FormDescription>
                             <FormMessage />
                         </FormItem>
                     )}
-                    />
-                     <FormField
-                        control={form.control}
-                        name="customUnitPrompt"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>AI Prompt</FormLabel>
-                            <FormControl>
-                                <Textarea placeholder="Additional instructions for the AI image generator, e.g., 'in the style of a medieval manuscript'." {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                  <div className="flex gap-4 w-full">
-                    <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="flex-1">
+                  />
+                  <FormField
+                    control={form.control}
+                    name="customUnitPrompt"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>AI Prompt</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="e.g., 'a shiny gold coin', 'in the style of a medieval manuscript'" {...field} />
+                        </FormControl>
+                        <FormDescription>Describe the image you want the AI to generate.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex gap-2 w-full">
+                    <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="w-3/4">
                       {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
                       Regenerate Image
                     </Button>
-                    <Button type="button" variant="secondary" className="flex-1" disabled>Save Image to Library</Button>
+                    <Button type="button" variant="secondary" className="w-1/4" disabled>Save Image</Button>
                   </div>
                 </div>
-
 
               {/* Column 2: Form Fields */}
               <div className="space-y-4">

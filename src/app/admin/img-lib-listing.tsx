@@ -278,7 +278,7 @@ export default function ImgLibListing() {
               <p className="mt-2 text-muted-foreground">Upload or create an image to get started.</p>
             </div>
           ) : (
-            <div className={`grid grid-cols-[repeat(auto-fill,minmax(max(120px,var(--card-width)),1fr))] ${gridLayouts[gridSize]}`}>
+            <div className={`flex flex-wrap ${gridLayouts[gridSize]}`}>
               {images.map(image => (
                 <ImgLibCard
                   key={image.id}

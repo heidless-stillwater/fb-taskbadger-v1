@@ -36,10 +36,7 @@ export default function ImgLibCard({ item, isSelected, onSelectionChange, gridSi
   }
 
   return (
-    <div
-        className={cn("w-full h-auto", sizeClasses[gridSize].card)}
-        style={{ '--card-width': sizeClasses[gridSize].card } as React.CSSProperties}
-    >
+    <div className={cn(sizeClasses[gridSize].card)}>
         <Card
         className={cn(
             "relative group overflow-hidden transition-all duration-200 ease-in-out cursor-pointer h-full bg-black/50 hover:shadow-lg hover:border-primary",

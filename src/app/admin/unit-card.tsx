@@ -36,7 +36,7 @@ export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize
       )}
       onClick={() => onSelectionChange(unit.id, !isSelected)}
     >
-      <CardContent className="flex flex-col items-center h-full">
+      <CardContent className="flex flex-col items-center h-full p-0">
         <Checkbox
           checked={isSelected}
           onCheckedChange={(checked) => onSelectionChange(unit.id, !!checked)}

@@ -89,6 +89,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [isSavingImage, setIsSavingImage] = React.useState(false);
   const [previewImage, setPreviewImage] = React.useState<string | null>(null);
+  const [aspectRatio, setAspectRatio] = React.useState<number | undefined>(16 / 9);
   const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
 
   const formDefaultValues = React.useMemo(() => ({
@@ -105,10 +106,23 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     resolver: zodResolver(FormSchema),
     defaultValues: formDefaultValues,
   });
+  
+  const updateAspectRatio = (src: string) => {
+    const img = document.createElement('img');
+    img.onload = () => {
+      setAspectRatio(img.naturalWidth / img.naturalHeight);
+    };
+    img.src = src;
+  };
 
   React.useEffect(() => {
     form.reset(formDefaultValues);
     setPreviewImage(unit.customUnitImg || null);
+    if (unit.customUnitImg) {
+        updateAspectRatio(unit.customUnitImg);
+    } else {
+        setAspectRatio(16/9);
+    }
   }, [unit, form, formDefaultValues]);
 
 
@@ -119,7 +133,11 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
       const file = watchImageFile[0];
       if (ACCEPTED_IMAGE_TYPES.includes(file.type)) {
         const reader = new FileReader();
-        reader.onloadend = () => setPreviewImage(reader.result as string);
+        reader.onloadend = () => {
+            const result = reader.result as string;
+            setPreviewImage(result);
+            updateAspectRatio(result);
+        }
         reader.readAsDataURL(file);
       } else {
         toast({ variant: 'destructive', title: 'Invalid File Type' });
@@ -142,6 +160,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     try {
       const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || unitName });
       setPreviewImage(result.imageUrl);
+      updateAspectRatio(result.imageUrl);
       const file = dataURItoFile(result.imageUrl, `${unitName}-ai.png`);
       const dataTransfer = new DataTransfer();
       dataTransfer.items.add(file);
@@ -250,86 +269,87 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
             Modify the details for &quot;{unit.customUnitName}&quot;.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto pr-6" style={{ padding: '20px', backgroundColor: 'red' }}>
-            <Form {...form}>
-              <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {/* Column 1 */}
-                  <div className="space-y-4 flex flex-col">
-                      <FormLabel>Preview Image</FormLabel>
-                      <Card className="flex-grow">
-                          <CardContent className="p-0 h-full">
-                            <div className="relative flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden h-full min-h-[200px]">
-                              {isGenerating ? (
-                                <Loader2 className="h-16 w-16 animate-spin text-primary" />
-                              ) : (
-                                previewImage || placeholderImg ?
-                                <Image
-                                    src={previewImage || placeholderImg!.imageUrl}
-                                    alt="Unit preview"
-                                    width={1600}
-                                    height={900}
-                                    className="object-contain w-full h-auto"
-                                    style={{
-                                        aspectRatio: 'auto'
-                                    }}
-                                /> :
-                                <div className="p-4 text-center text-muted-foreground">Image preview will appear here.</div>
-                              )}
-                          </div>
-                          </CardContent>
-                      </Card>
-                      <FormField
-                        control={form.control}
-                        name="customUnitPrompt"
-                        render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>AI Prompt</FormLabel>
-                            <FormControl>
-                            <Textarea placeholder="e.g., 'a shiny gold coin', 'in the style of a medieval manuscript'" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                        )}
-                    />
-                    <div className="flex gap-2">
-                        <Button type="button" onClick={handleGenerateImage} disabled={isGenerating || isSubmitting} className="w-3/4">
-                            {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
-                            Regenerate Image
-                        </Button>
-                         <Button type="button" onClick={handleSaveImage} variant="secondary" className="w-1/4" disabled={!previewImage || isSavingImage || isSubmitting}>
-                           {isSavingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save Img'}
-                        </Button>
-                    </div>
-                  </div>
-
-                  {/* Column 2 */}
-                  <div className="space-y-4">
-                    <FormField control={form.control} name="customUnitName" render={({ field }) => (<FormItem><FormLabel>Unit Name</FormLabel><FormControl><Input placeholder="e.g., Furlong" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField control={form.control} name="customUnitSymbol" render={({ field }) => (<FormItem><FormLabel>Unit Symbol</FormLabel><FormControl><Input placeholder="e.g., fur" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                    <FormField
-                        control={form.control}
-                        name="customUnitImgFile"
-                        render={({ field: { onChange, value, ...fieldProps } }) => (
+        <div className="flex-1 overflow-y-auto pr-6 -mr-6">
+            <div className="p-5 bg-muted/50 rounded-lg">
+                <Form {...form}>
+                <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* Column 1 */}
+                    <div className="space-y-4 flex flex-col">
+                        <FormLabel>Preview Image</FormLabel>
+                        <Card className="flex-grow">
+                            <CardContent className="p-0 h-full">
+                            <div
+                                className="relative flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden h-full min-h-[200px]"
+                                style={{ aspectRatio: aspectRatio }}
+                                >
+                                {isGenerating ? (
+                                    <Loader2 className="h-16 w-16 animate-spin text-primary" />
+                                ) : (
+                                    previewImage || placeholderImg ?
+                                    <Image
+                                        src={previewImage || placeholderImg!.imageUrl}
+                                        alt="Unit preview"
+                                        fill
+                                        className="object-contain"
+                                    /> :
+                                    <div className="p-4 text-center text-muted-foreground">Image preview will appear here.</div>
+                                )}
+                            </div>
+                            </CardContent>
+                        </Card>
+                        <FormField
+                            control={form.control}
+                            name="customUnitPrompt"
+                            render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Unit Image</FormLabel>
+                                <FormLabel>AI Prompt</FormLabel>
                                 <FormControl>
-                                    <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
+                                <Textarea placeholder="e.g., 'a shiny gold coin', 'in the style of a medieval manuscript'" {...field} />
                                 </FormControl>
-                                <FormDescription>Upload a new image to replace the current one.</FormDescription>
                                 <FormMessage />
                             </FormItem>
-                        )}
-                      />
-                    <div className="grid grid-cols-2 gap-4">
-                      <FormField control={form.control} name="customUnitType" render={({ field }) => (<FormItem><FormLabel>Unit Type</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select type"/></SelectTrigger></FormControl><SelectContent><SelectItem value="length">Length</SelectItem><SelectItem value="mass">Mass</SelectItem><SelectItem value="temperature">Temperature</SelectItem><SelectItem value="volume">Volume</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
-                      <FormField control={form.control} name="customUnitBase" render={({ field }) => (<FormItem><FormLabel>Base Unit</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select base"/></SelectTrigger></FormControl><SelectContent><SelectItem value="meters">Meters</SelectItem><SelectItem value="kilograms">Kilograms</SelectItem><SelectItem value="celsius">Celsius</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                            )}
+                        />
+                        <div className="flex gap-2">
+                            <Button type="button" onClick={handleGenerateImage} disabled={isGenerating || isSubmitting} className="w-3/4">
+                                {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
+                                Regenerate Image
+                            </Button>
+                            <Button type="button" onClick={handleSaveImage} variant="secondary" className="w-1/4" disabled={!previewImage || isSavingImage || isSubmitting}>
+                            {isSavingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Save Img'}
+                            </Button>
+                        </div>
                     </div>
-                    <FormField control={form.control} name="customUnitBaseQty" render={({ field }) => (<FormItem><FormLabel>Base Qty</FormLabel><FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                  </div>
-                </div>
-              </form>
-            </Form>
+
+                    {/* Column 2 */}
+                    <div className="space-y-4">
+                        <FormField control={form.control} name="customUnitName" render={({ field }) => (<FormItem><FormLabel>Unit Name</FormLabel><FormControl><Input placeholder="e.g., Furlong" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField control={form.control} name="customUnitSymbol" render={({ field }) => (<FormItem><FormLabel>Unit Symbol</FormLabel><FormControl><Input placeholder="e.g., fur" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                        <FormField
+                            control={form.control}
+                            name="customUnitImgFile"
+                            render={({ field: { onChange, value, ...fieldProps } }) => (
+                                <FormItem>
+                                    <FormLabel>Unit Image</FormLabel>
+                                    <FormControl>
+                                        <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
+                                    </FormControl>
+                                    <FormDescription>Upload a new image to replace the current one.</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <div className="grid grid-cols-2 gap-4">
+                        <FormField control={form.control} name="customUnitType" render={({ field }) => (<FormItem><FormLabel>Unit Type</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select type"/></SelectTrigger></FormControl><SelectContent><SelectItem value="length">Length</SelectItem><SelectItem value="mass">Mass</SelectItem><SelectItem value="temperature">Temperature</SelectItem><SelectItem value="volume">Volume</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                        <FormField control={form.control} name="customUnitBase" render={({ field }) => (<FormItem><FormLabel>Base Unit</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select base"/></SelectTrigger></FormControl><SelectContent><SelectItem value="meters">Meters</SelectItem><SelectItem value="kilograms">Kilograms</SelectItem><SelectItem value="celsius">Celsius</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
+                        </div>
+                        <FormField control={form.control} name="customUnitBaseQty" render={({ field }) => (<FormItem><FormLabel>Base Qty</FormLabel><FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl><FormMessage /></FormItem>)} />
+                    </div>
+                    </div>
+                </form>
+                </Form>
+            </div>
         </div>
         <DialogFooter className="pt-4 mt-auto border-t">
             <Button variant="outline" onClick={onClose}>Cancel</Button>

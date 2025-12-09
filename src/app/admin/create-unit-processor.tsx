@@ -96,6 +96,7 @@ export default function CreateUnitProcessor() {
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [isSavingImage, setIsSavingImage] = React.useState(false);
   const [previewImage, setPreviewImage] = React.useState<string | null>(null);
+  const [aspectRatio, setAspectRatio] = React.useState<number | undefined>(16 / 9);
   const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
 
   const form = useForm<FormValues>({
@@ -105,17 +106,28 @@ export default function CreateUnitProcessor() {
 
   const watchImageFile = form.watch('customUnitImgFile');
 
+  const updateAspectRatio = (src: string) => {
+    const img = document.createElement('img');
+    img.onload = () => {
+      setAspectRatio(img.naturalWidth / img.naturalHeight);
+    };
+    img.src = src;
+  };
+
   React.useEffect(() => {
     if (watchImageFile && watchImageFile.length > 0) {
       const file = watchImageFile[0];
       if (ACCEPTED_IMAGE_TYPES.includes(file.type)) {
         const reader = new FileReader();
         reader.onloadend = () => {
-          setPreviewImage(reader.result as string);
+          const result = reader.result as string;
+          setPreviewImage(result);
+          updateAspectRatio(result);
         };
         reader.readAsDataURL(file);
       } else {
         setPreviewImage(null);
+        setAspectRatio(16/9);
         toast({
             variant: "destructive",
             title: "Invalid File Type",
@@ -124,6 +136,7 @@ export default function CreateUnitProcessor() {
       }
     } else if (!form.formState.isSubmitSuccessful) {
         setPreviewImage(null);
+        setAspectRatio(16/9);
     }
   }, [watchImageFile, toast, form.formState.isSubmitSuccessful]);
 
@@ -147,6 +160,7 @@ export default function CreateUnitProcessor() {
     try {
       const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || unitName });
       setPreviewImage(result.imageUrl);
+      updateAspectRatio(result.imageUrl);
       
       const fileName = `${unitName.replace(/\s+/g, '_')}-ai.png`;
       const file = dataURItoFile(result.imageUrl, fileName);
@@ -250,6 +264,7 @@ export default function CreateUnitProcessor() {
 
         form.reset(formDefaultValues);
         setPreviewImage(null);
+        setAspectRatio(16/9);
 
     } catch (error) {
         console.error('Error creating unit:', error);
@@ -264,7 +279,7 @@ export default function CreateUnitProcessor() {
       <AccordionItem value="item-1">
         <AccordionTrigger className="text-xl font-headline">Create New Unit</AccordionTrigger>
         <AccordionContent>
-          <div style={{ padding: '20px', backgroundColor: 'red' }}>
+          <div className="p-5 bg-muted/50 rounded-lg">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -273,7 +288,10 @@ export default function CreateUnitProcessor() {
                       <FormLabel>Preview Image</FormLabel>
                       <Card className="flex-grow">
                           <CardContent className="p-0 h-full">
-                          <div className="relative flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden h-full min-h-[200px]">
+                          <div
+                              className="relative flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden h-full min-h-[200px]"
+                              style={{ aspectRatio: aspectRatio }}
+                            >
                               {isGenerating ? (
                               <Loader2 className="h-16 w-16 animate-spin text-primary" />
                               ) : (
@@ -281,12 +299,8 @@ export default function CreateUnitProcessor() {
                                 <Image
                                     src={previewImage || placeholderImg!.imageUrl}
                                     alt="Unit preview"
-                                    width={1600}
-                                    height={900}
-                                    className="object-contain w-full h-auto"
-                                    style={{
-                                        aspectRatio: 'auto'
-                                    }}
+                                    fill
+                                    className="object-contain"
                                 /> :
                                 <div className="p-4 text-center text-muted-foreground">Image preview will appear here.</div>
                               )}

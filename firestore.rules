@@ -78,6 +78,24 @@ service cloud.firestore {
         return hasRequiredFields && hasValidAttachment;
      }
 
+     /**
+      * Validates the data for a new custom unit.
+      */
+      function hasValidCustomUnitData(userId) {
+        let unit = request.resource.data;
+        let hasRequiredFields = unit.userId == userId
+          && unit.customUnitName is string && unit.customUnitName.size() > 0
+          && unit.customUnitSymbol is string && unit.customUnitSymbol.size() > 0
+          && unit.customUnitType is string && unit.customUnitType.size() > 0
+          && unit.customUnitBase is string && unit.customUnitBase.size() > 0
+          && unit.customUnitBaseQty is string && unit.customUnitBaseQty.size() > 0
+          && unit.timestamp == request.time;
+        
+        let hasValidImage = !('customUnitImg' in unit) || unit.customUnitImg == null || (unit.customUnitImg is string && unit.customUnitImg.startsWith('https://firebasestorage.googleapis.com/'));
+
+        return hasRequiredFields && hasValidImage;
+      }
+
     /**
      * Validates data integrity on document update.
      * In Prototyping Mode, we only enforce immutability of critical IDs.
@@ -119,8 +137,19 @@ service cloud.firestore {
         allow create: if isOwner(userId) && hasValidContactMessageData(userId);
         allow update, delete: if false; // Messages are immutable
       }
+
+      /**
+       * @description
+       *  Secures a user's custom units. Only the owner can manage their own units.
+       * @path
+       * /users/{userId}/customUnitLib/{unitId}
+       */
+      match /customUnitLib/{unitId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId) && hasValidCustomUnitData(userId);
+        allow update: if isOwner(userId); // Simplified update rule
+        allow delete: if isOwner(userId);
+      }
     }
   }
 }
-
-    

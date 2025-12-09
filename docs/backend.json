@@ -85,6 +85,60 @@
         "subject",
         "message"
       ]
+    },
+    "CustomUnit": {
+      "title": "Custom Unit",
+      "description": "Represents a user-defined unit for conversion.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who created the unit."
+        },
+        "customUnitName": {
+          "type": "string",
+          "description": "The name of the custom unit."
+        },
+        "customUnitSymbol": {
+          "type": "string",
+          "description": "The symbol for the custom unit (e.g., 'furlg')."
+        },
+        "customUnitImg": {
+          "type": "string",
+          "description": "URL of an image representing the unit.",
+          "format": "uri"
+        },
+        "customUnitPrompt": {
+          "type": "string",
+          "description": "The AI prompt used to generate the image, if any."
+        },
+        "customUnitType": {
+          "type": "string",
+          "description": "The physical quantity the unit measures (e.g., 'length')."
+        },
+        "customUnitBase": {
+          "type": "string",
+          "description": "The base unit for conversion (e.g., 'meters')."
+        },
+        "customUnitBaseQty": {
+          "type": "string",
+          "description": "The quantity of base units that equal one custom unit."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The server timestamp of when the unit was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "customUnitName",
+        "customUnitSymbol",
+        "customUnitType",
+        "customUnitBase",
+        "customUnitBaseQty",
+        "timestamp"
+      ]
     }
   },
   "auth": {
@@ -130,10 +184,28 @@
             }
           ]
         }
+      },
+      {
+        "path": "/users/{userId}/customUnitLib/{unitId}",
+        "definition": {
+          "entityName": "CustomUnit",
+          "schema": {
+            "$ref": "#/backend/entities/CustomUnit"
+          },
+          "description": "Stores custom units created by a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The UID of the user who owns this subcollection."
+            },
+            {
+              "name": "unitId",
+              "description": "The unique ID for the custom unit."
+            }
+          ]
+        }
       }
     ],
     "reasoning": "The Firestore structure is designed to securely manage user data and application-specific information for UniConverter. It leverages path-based ownership for user profiles and segregates data based on access requirements to simplify security rules and ensure Authorization Independence. The structure enforces invariants like ownership through dedicated paths.\n\nSpecifically, user profiles are stored under `/users/{userId}` which allows straightforward security rules based on `request.auth.uid`. This ensures only the authenticated user can access their own profile.  The design uses Structural Segregation to maintain a homogeneous security posture.  All documents in a collection share the same security requirements, meaning no mixing of data with different access needs.  There are no collaborative entities, thus membership maps are not required at this time.\n\nThis design facilitates simple and robust security rules without relying on complex hierarchical authorization dependencies, thus making rules easier to debug and reason about."
   }
 }
-
-    

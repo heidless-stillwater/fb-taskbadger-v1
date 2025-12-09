@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Home, Repeat, FolderCog, Info, UserCircle, Shield, Mail, ClipboardList } from 'lucide-react';
+import { Home, Repeat, FolderCog, Info, UserCircle, Shield, Mail, ClipboardList, Ruler } from 'lucide-react';
 
 export type NavItem = {
   title: string;
@@ -27,6 +27,12 @@ export const navItems: NavItem[] = [
     href: '/filemgr',
     icon: FolderCog,
     label: 'Files',
+  },
+  {
+    title: 'Unit Mgr',
+    href: '/unitmgr',
+    icon: Ruler,
+    label: 'Units',
   },
   {
     title: 'About',

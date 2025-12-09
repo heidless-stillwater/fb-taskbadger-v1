@@ -1,4 +1,5 @@
 import BuildCustomUnitForm from './build-custom-unit-form';
+import CreateUnitProcessor from './create-unit-processor';
 
 export default function AdminPage() {
   return (
@@ -12,6 +13,7 @@ export default function AdminPage() {
         </nav>
         <div className="grid gap-6">
           <BuildCustomUnitForm />
+          <CreateUnitProcessor />
         </div>
       </div>
     </div>

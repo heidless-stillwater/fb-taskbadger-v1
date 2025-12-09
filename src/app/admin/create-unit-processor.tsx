@@ -1,0 +1,363 @@
+'use client';
+
+import * as React from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { collection, serverTimestamp } from 'firebase/firestore';
+import Image from 'next/image';
+import { generateUnitImage } from '@/ai/flows/unit-image-flow';
+import { Loader2, Wand2 } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+
+const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+const FormSchema = z.object({
+  customUnitName: z.string().min(2, { message: 'Unit name must be at least 2 characters.' }),
+  customUnitSymbol: z.string().min(1, { message: 'Symbol is required.' }),
+  customUnitImgFile: z.any().optional(),
+  customUnitType: z.string({ required_error: 'Please select a unit type.' }),
+  customUnitBase: z.string({ required_error: 'Please select a base unit.' }),
+  customUnitBaseQty: z.string().refine(val => !isNaN(parseFloat(val)) && parseFloat(val) > 0, {
+    message: 'Base quantity must be a positive number.',
+  }),
+  customUnitPrompt: z.string().optional(),
+});
+
+type FormValues = z.infer<typeof FormSchema>;
+
+// Helper to convert data URI to File
+function dataURItoFile(dataURI: string, filename: string): File {
+    const arr = dataURI.split(',');
+    if (arr.length < 2) {
+        throw new Error('Invalid data URI');
+    }
+    const mimeMatch = arr[0].match(/:(.*?);/);
+    if (!mimeMatch || mimeMatch.length < 2) {
+        throw new Error('Could not find MIME type in data URI');
+    }
+    const mime = mimeMatch[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while(n--){
+        u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new File([u8arr], filename, {type: mime});
+}
+
+
+export default function CreateUnitProcessor() {
+  const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const storage = getStorage();
+
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isGenerating, setIsGenerating] = React.useState(false);
+  const [previewImage, setPreviewImage] = React.useState<string | null>(null);
+  const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(FormSchema),
+    defaultValues: {
+      customUnitName: '',
+      customUnitSymbol: '',
+      customUnitType: 'length',
+      customUnitBase: 'meters',
+      customUnitBaseQty: '',
+      customUnitPrompt: '',
+    },
+  });
+
+  const watchImageFile = form.watch('customUnitImgFile');
+
+  React.useEffect(() => {
+    if (watchImageFile && watchImageFile.length > 0) {
+      const file = watchImageFile[0];
+      if (ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setPreviewImage(reader.result as string);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        setPreviewImage(null);
+        toast({
+            variant: "destructive",
+            title: "Invalid File Type",
+            description: "Please select a valid image file (jpg, png, webp)."
+        })
+      }
+    } else {
+        // When file is cleared, reset to default
+        setPreviewImage(null);
+    }
+  }, [watchImageFile, toast]);
+
+  const handleGenerateImage = async () => {
+    const unitName = form.getValues('customUnitName');
+    const aiPrompt = form.getValues('customUnitPrompt');
+
+    if (!unitName) {
+      toast({
+        variant: 'destructive',
+        title: 'Unit Name Required',
+        description: 'Please enter a unit name before generating an image.',
+      });
+      return;
+    }
+    setIsGenerating(true);
+    try {
+      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt });
+      setPreviewImage(result.imageUrl);
+      
+      const fileName = `${unitName.replace(/\s+/g, '_')}-ai.png`;
+      const file = dataURItoFile(result.imageUrl, fileName);
+      
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(file);
+      form.setValue('customUnitImgFile', dataTransfer.files);
+
+    } catch (error) {
+      console.error('Error generating image:', error);
+      toast({
+        variant: 'destructive',
+        title: 'AI Image Generation Failed',
+        description: 'Could not generate image. Please try again.',
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+  
+  async function onSubmit(data: FormValues) {
+    if (!user) {
+      toast({ title: 'Authentication Required', description: 'Please sign in.', variant: 'destructive' });
+      return;
+    }
+    setIsSubmitting(true);
+    
+    try {
+        let imageUrl = '';
+        const imageFile = data.customUnitImgFile?.[0];
+
+        if (imageFile) {
+            const filePath = `users/${user.uid}/customUnitLib/${Date.now()}-${imageFile.name}`;
+            const storageRef = ref(storage, filePath);
+            const uploadResult = await uploadBytes(storageRef, imageFile);
+            imageUrl = await getDownloadURL(uploadResult.ref);
+        }
+
+        const unitData = {
+            userId: user.uid,
+            customUnitName: data.customUnitName,
+            customUnitSymbol: data.customUnitSymbol,
+            customUnitImg: imageUrl,
+            customUnitPrompt: data.customUnitPrompt || '',
+            customUnitType: data.customUnitType,
+            customUnitBase: data.customUnitBase,
+            customUnitBaseQty: data.customUnitBaseQty,
+            timestamp: serverTimestamp(),
+        };
+
+        const customUnitColRef = collection(firestore, 'users', user.uid, 'customUnitLib');
+        await addDocumentNonBlocking(customUnitColRef, unitData);
+
+        toast({
+            title: 'Unit Created!',
+            description: `Successfully created the '${data.customUnitName}' unit.`,
+        });
+
+        form.reset();
+        setPreviewImage(null);
+
+    } catch (error) {
+        console.error('Error creating unit:', error);
+        toast({ title: 'Error', description: 'Failed to create custom unit.', variant: 'destructive' });
+    } finally {
+        setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <Accordion type="single" collapsible defaultValue="item-1">
+      <AccordionItem value="item-1">
+        <AccordionTrigger className="text-xl font-headline">Create New Unit</AccordionTrigger>
+        <AccordionContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Column 1: Image Preview & Actions */}
+                <div className="space-y-4">
+                  <FormLabel>Preview Image</FormLabel>
+                  <Card>
+                    <CardContent className="p-2 aspect-video flex items-center justify-center bg-muted/50 rounded-lg">
+                      {isGenerating ? (
+                        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+                      ) : (
+                        <Image
+                          src={previewImage || placeholderImg?.imageUrl || 'https://placehold.co/600x400'}
+                          alt="Unit preview"
+                          width={600}
+                          height={400}
+                          className="object-contain rounded-md max-h-full w-auto"
+                        />
+                      )}
+                    </CardContent>
+                  </Card>
+                   <FormField
+                    control={form.control}
+                    name="customUnitImgFile"
+                    render={({ field: { onChange, ...fieldProps } }) => (
+                        <FormItem>
+                            <FormLabel>Upload Image</FormLabel>
+                            <FormControl>
+                                <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                  <div className="flex gap-4">
+                    <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="flex-1">
+                      {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
+                      Gen Image with AI
+                    </Button>
+                    <Button type="button" variant="secondary" className="flex-1" disabled>Save Image to Library</Button>
+                  </div>
+                </div>
+
+                {/* Column 2: Form Fields */}
+                <div className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="customUnitName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Unit Name</FormLabel>
+                        <FormControl><Input placeholder="e.g., Furlong" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="customUnitSymbol"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Unit Symbol</FormLabel>
+                        <FormControl><Input placeholder="e.g., fur" {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="customUnitType"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Unit Type</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="length">Length</SelectItem>
+                              <SelectItem value="mass">Mass</SelectItem>
+                              <SelectItem value="temperature">Temperature</SelectItem>
+                              <SelectItem value="volume">Volume</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                     <FormField
+                      control={form.control}
+                      name="customUnitBase"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Base Unit</FormLabel>
+                           <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger><SelectValue placeholder="Select base" /></SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="meters">Meters</SelectItem>
+                                <SelectItem value="kilograms">Kilograms</SelectItem>
+                                <SelectItem value="celsius">Celsius</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                   <FormField
+                    control={form.control}
+                    name="customUnitBaseQty"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Base Qty</FormLabel>
+                        <FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl>
+                        <FormDescription>How many base units are in one of your units?</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                   <FormField
+                    control={form.control}
+                    name="customUnitPrompt"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>AI Prompt (Optional)</FormLabel>
+                        <FormControl>
+                            <Textarea placeholder="Additional instructions for the AI image generator, e.g., 'in the style of a medieval manuscript'." {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+              <Button type="submit" size="lg" disabled={isSubmitting}>
+                {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating...</> : 'Create Unit'}
+              </Button>
+            </form>
+          </Form>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}

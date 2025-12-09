@@ -88,34 +88,37 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isGenerating, setIsGenerating] = React.useState(false);
-  const [previewImage, setPreviewImage] = React.useState<string | null>(unit.customUnitImg || null);
+  const [previewImage, setPreviewImage = React.useState<string | null>(unit.customUnitImg || null);
   const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
 
   const form = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
+    // Ensures that defaultValues are always defined strings to prevent uncontrolled->controlled error
     defaultValues: {
-      customUnitName: unit.customUnitName,
-      customUnitSymbol: unit.customUnitSymbol,
-      customUnitType: unit.customUnitType,
-      customUnitBase: unit.customUnitBase,
-      customUnitBaseQty: unit.customUnitBaseQty,
+      customUnitName: unit.customUnitName || '',
+      customUnitSymbol: unit.customUnitSymbol || '',
+      customUnitType: unit.customUnitType || 'length',
+      customUnitBase: unit.customUnitBase || 'meters',
+      customUnitBaseQty: unit.customUnitBaseQty || '',
       customUnitPrompt: unit.customUnitPrompt || '',
       customUnitImgFile: undefined,
     },
   });
   
+  const formDefaultValues = React.useMemo(() => ({
+    customUnitName: unit.customUnitName || '',
+    customUnitSymbol: unit.customUnitSymbol || '',
+    customUnitType: unit.customUnitType || 'length',
+    customUnitBase: unit.customUnitBase || 'meters',
+    customUnitBaseQty: unit.customUnitBaseQty || '',
+    customUnitPrompt: unit.customUnitPrompt || '',
+    customUnitImgFile: undefined,
+  }), [unit]);
+
   React.useEffect(() => {
-    form.reset({
-      customUnitName: unit.customUnitName,
-      customUnitSymbol: unit.customUnitSymbol,
-      customUnitType: unit.customUnitType,
-      customUnitBase: unit.customUnitBase,
-      customUnitBaseQty: unit.customUnitBaseQty,
-      customUnitPrompt: unit.customUnitPrompt || '',
-      customUnitImgFile: undefined,
-    });
+    form.reset(formDefaultValues);
     setPreviewImage(unit.customUnitImg || null);
-  }, [unit, form]);
+  }, [unit, form, formDefaultValues]);
 
 
   const watchImageFile = form.watch('customUnitImgFile');
@@ -139,14 +142,14 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
       return;
     }
     const unitName = form.getValues('customUnitName');
-    const aiPrompt = form.getValues('customUnitPrompt');
+    const aiPrompt = form.getValues('customUnitPrompt') || '';
     if (!unitName) {
       toast({ variant: 'destructive', title: 'Unit Name Required' });
       return;
     }
     setIsGenerating(true);
     try {
-      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || unitName });
+      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt });
       setPreviewImage(result.imageUrl);
       const file = dataURItoFile(result.imageUrl, `${unitName}-ai.png`);
       const dataTransfer = new DataTransfer();
@@ -258,7 +261,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                         </FormItem>
                         )}
                     />
-                    <div className="flex gap-2 w-full">
+                    <div className="flex gap-2">
                         <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="w-3/4">
                             {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
                             Regenerate Image
@@ -278,7 +281,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                             <FormItem>
                                 <FormLabel>Unit Image</FormLabel>
                                 <FormControl>
-                                    <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
+                                    <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} value={''}/>
                                 </FormControl>
                                 <FormDescription>Upload a new image to replace the current one.</FormDescription>
                                 <FormMessage />
@@ -292,19 +295,19 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                     <FormField control={form.control} name="customUnitBaseQty" render={({ field }) => (<FormItem><FormLabel>Base Qty</FormLabel><FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl><FormMessage /></FormItem>)} />
                   </div>
                 </div>
-                 <div className="pt-8">
-                  <Button type="submit" form="edit-unit-form" size="lg" disabled={isSubmitting} className="w-full">
-                      {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save Changes'}
-                  </Button>
-                </div>
               </form>
             </Form>
           </div>
         </div>
         <DialogFooter className="pt-4 mt-auto border-t">
             <Button variant="outline" onClick={onClose}>Cancel</Button>
+             <Button type="submit" form="edit-unit-form" size="lg" disabled={isSubmitting}>
+                {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save Changes'}
+            </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
+
+    

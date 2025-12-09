@@ -56,6 +56,16 @@ const FormSchema = z.object({
 
 type FormValues = z.infer<typeof FormSchema>;
 
+const formDefaultValues: FormValues = {
+  customUnitName: '',
+  customUnitSymbol: '',
+  customUnitType: 'length',
+  customUnitBase: 'meters',
+  customUnitBaseQty: '',
+  customUnitPrompt: '',
+  customUnitImgFile: undefined,
+};
+
 // Helper to convert data URI to File
 function dataURItoFile(dataURI: string, filename: string): File {
     const arr = dataURI.split(',');
@@ -85,20 +95,12 @@ export default function CreateUnitProcessor() {
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isGenerating, setIsGenerating] = React.useState(false);
-  const [previewImage, setPreviewImage] = React.useState<string | null>(null);
+  const [previewImage, setPreviewImage = React.useState<string | null>(null);
   const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
 
   const form = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
-    defaultValues: {
-      customUnitName: '',
-      customUnitSymbol: '',
-      customUnitType: 'length',
-      customUnitBase: 'meters',
-      customUnitBaseQty: '',
-      customUnitPrompt: '',
-      customUnitImgFile: undefined,
-    },
+    defaultValues: formDefaultValues
   });
 
   const watchImageFile = form.watch('customUnitImgFile');
@@ -132,7 +134,7 @@ export default function CreateUnitProcessor() {
       return;
     }
     const unitName = form.getValues('customUnitName');
-    const aiPrompt = form.getValues('customUnitPrompt');
+    const aiPrompt = form.getValues('customUnitPrompt') || '';
 
     if (!unitName) {
       toast({
@@ -144,7 +146,7 @@ export default function CreateUnitProcessor() {
     }
     setIsGenerating(true);
     try {
-      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || unitName });
+      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt });
       setPreviewImage(result.imageUrl);
       
       const fileName = `${unitName.replace(/\s+/g, '_')}-ai.png`;
@@ -218,7 +220,7 @@ export default function CreateUnitProcessor() {
             description: `Successfully created the '${data.customUnitName}' unit.`,
         });
 
-        form.reset();
+        form.reset(formDefaultValues);
         setPreviewImage(null);
 
     } catch (error) {
@@ -274,10 +276,10 @@ export default function CreateUnitProcessor() {
                         )}
                     />
 
-                    <div className="flex gap-2 w-full">
+                    <div className="flex gap-2">
                         <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="w-3/4">
-                        {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
-                        Gen Image with AI
+                            {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
+                            Gen Image with AI
                         </Button>
                         <Button type="button" variant="secondary" className="w-1/4" disabled>Save Image</Button>
                     </div>
@@ -314,7 +316,7 @@ export default function CreateUnitProcessor() {
                         <FormItem>
                             <FormLabel>Unit Image</FormLabel>
                             <FormControl>
-                                <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
+                                <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} value={''}/>
                             </FormControl>
                             <FormDescription>Upload an image for your unit.</FormDescription>
                             <FormMessage />
@@ -391,3 +393,5 @@ export default function CreateUnitProcessor() {
     </Accordion>
   );
 }
+
+    

@@ -25,10 +25,10 @@ import EditUnitDialog from './edit-unit-dialog';
 
 const gridLayouts: Record<GridSize, string> = {
   xs: 'gap-2',
-  sm: 'gap-3',
-  md: 'gap-4',
-  lg: 'gap-6',
-  xl: 'gap-8',
+  sm: 'gap-2',
+  md: 'gap-3',
+  lg: 'gap-4',
+  xl: 'gap-5',
 };
 
 export default function CustomUnitListing() {

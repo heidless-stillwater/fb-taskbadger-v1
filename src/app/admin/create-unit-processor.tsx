@@ -279,17 +279,17 @@ export default function CreateUnitProcessor() {
       <AccordionItem value="item-1">
         <AccordionTrigger className="text-xl font-headline">Create New Unit</AccordionTrigger>
         <AccordionContent>
-          <div style={{ padding: '20px', backgroundColor: 'red' }}>
+          <div className="p-5">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   {/* Column 1 */}
                   <div className="space-y-4 flex flex-col">
                       <FormLabel>Preview Image</FormLabel>
-                      <Card className="flex-grow">
-                          <CardContent className="p-0 h-full">
+                      <Card className="flex-grow flex flex-col">
+                          <CardContent className="p-0 flex-grow">
                           <div
-                              className="relative flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden h-full min-h-[200px]"
+                              className="relative flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden w-full h-full min-h-[200px]"
                               style={{ aspectRatio: aspectRatio }}
                             >
                               {isGenerating ? (
@@ -441,5 +441,3 @@ export default function CreateUnitProcessor() {
     </Accordion>
   );
 }
-
-    

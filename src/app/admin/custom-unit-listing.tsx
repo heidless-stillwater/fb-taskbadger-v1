@@ -215,12 +215,11 @@ export default function CustomUnitListing() {
                 checked={allSelected || isIndeterminate}
                 onCheckedChange={handleSelectAll}
                 aria-label="Select all"
-                className='bg-background data-[state=checked]:bg-primary'
               />
               <label htmlFor="select-all" className="text-sm font-medium">Select All</label>
           </div>
 
-          <div style={{ padding: '20px', backgroundColor: 'red' }}>
+          <div className="p-5 bg-muted/50 rounded-lg">
             {isLoading ? (
                 <div className="flex flex-col items-center justify-center text-center py-24 rounded-lg border-2 border-dashed">
                 <Loader2 className="h-16 w-16 animate-spin text-primary" />

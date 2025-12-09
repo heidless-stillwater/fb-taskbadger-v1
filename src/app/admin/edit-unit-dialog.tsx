@@ -270,17 +270,17 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
           </DialogDescription>
         </DialogHeader>
         <div className="flex-1 overflow-y-auto pr-6 -mr-6">
-            <div style={{ padding: '20px', backgroundColor: 'red' }}>
+            <div className="p-5">
                 <Form {...form}>
                 <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* Column 1 */}
                     <div className="space-y-4 flex flex-col">
                         <FormLabel>Preview Image</FormLabel>
-                        <Card className="flex-grow">
-                            <CardContent className="p-0 h-full">
+                        <Card className="flex-grow flex flex-col">
+                            <CardContent className="p-0 flex-grow">
                             <div
-                                className="relative flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden h-full min-h-[200px]"
+                                className="relative flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden w-full h-full min-h-[200px]"
                                 style={{ aspectRatio: aspectRatio }}
                                 >
                                 {isGenerating ? (
@@ -347,11 +347,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                         <FormField control={form.control} name="customUnitBaseQty" render={({ field }) => (<FormItem><FormLabel>Base Qty</FormLabel><FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl><FormMessage /></FormItem>)} />
                     </div>
                     </div>
-                    <div className="pt-4">
-                        <Button type="submit" form="edit-unit-form" size="lg" disabled={isSubmitting} className="w-full">
-                            {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save Changes'}
-                        </Button>
-                    </div>
+                    
                 </form>
                 </Form>
             </div>
@@ -366,5 +362,3 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     </Dialog>
   );
 }
-
-    

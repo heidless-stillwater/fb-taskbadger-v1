@@ -37,12 +37,8 @@ const unitImageFlow = ai.defineFlow(
     const generationPrompt = `A creative, visually appealing icon for a unit of measurement called "${input.name}". ${basePrompt}. Clean, modern, vector art style.`;
 
     const { media } = await ai.generate({
-      // Using gemini-2.5-flash-image-preview as NanoBanana
-      model: 'googleai/gemini-2.5-flash-image-preview',
+      model: 'googleai/imagen-4.0-fast-generate-001',
       prompt: generationPrompt,
-      config: {
-        responseModalities: ['IMAGE'],
-      },
     });
 
     if (!media.url) {

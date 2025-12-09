@@ -140,7 +140,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
     }
     setIsGenerating(true);
     try {
-      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt });
+      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || unitName });
       setPreviewImage(result.imageUrl);
       const file = dataURItoFile(result.imageUrl, `${unitName}-ai.png`);
       const dataTransfer = new DataTransfer();
@@ -250,7 +250,7 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
             Modify the details for &quot;{unit.customUnitName}&quot;.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto pr-6" style={{ padding: '20px' }}>
+        <div className="flex-1 overflow-y-auto pr-6" style={{ padding: '20px', backgroundColor: 'red' }}>
             <Form {...form}>
               <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -288,7 +288,6 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                             <FormControl>
                             <Textarea placeholder="e.g., 'a shiny gold coin', 'in the style of a medieval manuscript'" {...field} />
                             </FormControl>
-                            <FormDescription>Describe the image you want the AI to generate.</FormDescription>
                             <FormMessage />
                         </FormItem>
                         )}

@@ -145,7 +145,7 @@ export default function CreateUnitProcessor() {
     }
     setIsGenerating(true);
     try {
-      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || '' });
+      const result = await generateUnitImage({ name: unitName, prompt: aiPrompt || unitName });
       setPreviewImage(result.imageUrl);
       
       const fileName = `${unitName.replace(/\s+/g, '_')}-ai.png`;
@@ -217,16 +217,15 @@ export default function CreateUnitProcessor() {
         if (imageFile) {
             const timestamp = Date.now();
             const fileName = imageFile.name;
-            // Save to custom unit library
-            const unitImgPath = `users/${user.uid}/customUnitLib/${timestamp}-${fileName}`;
-            const unitStorageRef = ref(storage, unitImgPath);
-            const uploadResult = await uploadBytes(unitStorageRef, imageFile);
-            imageUrl = await getDownloadURL(uploadResult.ref);
+            const unitStoragePath = `users/${user.uid}/customUnitLib/${timestamp}-${fileName}`;
+            const unitStorageRef = ref(storage, unitStoragePath);
+            await uploadBytes(unitStorageRef, imageFile);
+            imageUrl = await getDownloadURL(unitStorageRef);
 
             // Also save to general image library
             const badgerImgLibPath = `users/${user.uid}/badgerImgLib/${timestamp}-${fileName}`;
             const badgerStorageRef = ref(storage, badgerImgLibPath);
-            await uploadBytes(badgerStorageRef, imageFile);
+            await uploadBytes(badgerStorageRef, imageFile); // Duplicate upload
         }
 
         const unitData = {
@@ -265,7 +264,7 @@ export default function CreateUnitProcessor() {
       <AccordionItem value="item-1">
         <AccordionTrigger className="text-xl font-headline">Create New Unit</AccordionTrigger>
         <AccordionContent>
-          <div style={{ padding: '20px' }}>
+          <div style={{ padding: '20px', backgroundColor: 'red' }}>
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -304,7 +303,6 @@ export default function CreateUnitProcessor() {
                               <FormControl>
                               <Textarea placeholder="e.g., 'a shiny gold coin', 'in the style of a medieval manuscript'" {...field} />
                               </FormControl>
-                              <FormDescription>Describe the image you want the AI to generate.</FormDescription>
                               <FormMessage />
                           </FormItem>
                           )}

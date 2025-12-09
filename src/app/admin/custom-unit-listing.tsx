@@ -214,7 +214,7 @@ export default function CustomUnitListing() {
               <p className="mt-2 text-muted-foreground">Create a new unit to see it here.</p>
             </div>
           ) : (
-            <div className={`bg-red-500 flex flex-wrap justify-center sm:justify-start p-4 rounded-md ${gridLayouts[gridSize]}`}>
+            <div className={`bg-red-500 flex flex-wrap justify-center sm:justify-start rounded-md m-[10px] p-[10px] ${gridLayouts[gridSize]}`}>
               {units.map(unit => (
                 <UnitCard
                   key={unit.id}

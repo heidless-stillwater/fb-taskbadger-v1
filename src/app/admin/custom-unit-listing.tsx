@@ -4,7 +4,6 @@ import * as React from 'react';
 import type { GridSize } from '@/types';
 import type { CustomUnit } from '@/types';
 import { useFirebase, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { getStorage, ref, listAll, getDownloadURL, getMetadata, deleteObject } from 'firebase/storage';
 import { collection, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -32,22 +31,20 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-    AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
 const gridLayouts: Record<GridSize, string> = {
   xs: "gap-2",
-  sm: "gap-2",
-  md: "gap-3",
-  lg: "gap-4",
-  xl: "gap-5",
+  sm: "gap-3",
+  md: "gap-4",
+  lg: "gap-5",
+  xl: "gap-6",
 };
 
 export default function CustomUnitListing() {
   const { user } = useUser();
   const firestore = useFirebase().firestore;
   const { toast } = useToast();
-  const storage = getStorage();
 
   const [selectedUnits, setSelectedUnits] = React.useState<Set<string>>(new Set());
   const [gridSize, setGridSize] = React.useState<GridSize>('md');
@@ -60,7 +57,7 @@ export default function CustomUnitListing() {
   
   const memoizedQuery = useMemoFirebase(() => customUnitColRef, [customUnitColRef]);
 
-  const { data: units, isLoading, error } = useCollection<Omit<CustomUnit, 'id'>>(memoizedQuery);
+  const { data: units, isLoading } = useCollection<Omit<CustomUnit, 'id'>>(memoizedQuery);
 
   const handleSelectionChange = (id: string, isSelected: boolean) => {
     setSelectedUnits(prev => {
@@ -92,7 +89,7 @@ export default function CustomUnitListing() {
     const unitId = selectedUnits.values().next().value;
     const unitToEdit = units?.find(u => u.id === unitId);
     if (unitToEdit) {
-      setEditingUnit(unitToEdit);
+      setEditingUnit(unitToEdit as CustomUnit);
     }
   };
 
@@ -100,10 +97,9 @@ export default function CustomUnitListing() {
     if (!user || numSelected === 0) return;
     const unitsToDelete = Array.from(selectedUnits);
     
-    // For now, we just delete firestore docs. Deleting images is more complex.
+    // In a real app, you'd also delete the associated image from storage
     const deletePromises = unitsToDelete.map(unitId => {
       const docRef = doc(firestore, `users/${user.uid}/customUnitLib/${unitId}`);
-      // In a real app, you'd also delete the associated image from storage
       return deleteDocumentNonBlocking(docRef);
     });
 
@@ -146,7 +142,7 @@ export default function CustomUnitListing() {
         toast({
             title: "No Image",
             description: `Unit '${unit?.customUnitName}' has no image to download.`,
-            variant: "destructive"
+            variant: "secondary"
         })
       }
     }
@@ -218,6 +214,7 @@ export default function CustomUnitListing() {
                 checked={allSelected || isIndeterminate}
                 onCheckedChange={handleSelectAll}
                 aria-label="Select all"
+                className='bg-background data-[state=checked]:bg-primary'
               />
               <label htmlFor="select-all" className="text-sm font-medium">Select All</label>
           </div>
@@ -236,7 +233,7 @@ export default function CustomUnitListing() {
             </div>
           ) : (
             <div 
-                className={`flex flex-wrap justify-center sm:justify-start m-[10px] p-[10px] ${gridLayouts[gridSize]}`}
+                className={`flex flex-wrap ${gridLayouts[gridSize]}`}
                 style={{ backgroundColor: 'lime' }}
             >
               {units.map(unit => (

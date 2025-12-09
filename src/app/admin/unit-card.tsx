@@ -1,13 +1,11 @@
+'use client';
 
-"use client";
-
-import Image from "next/image";
-import type { CustomUnit } from "@/types";
-import { Card, CardContent } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { cn } from "@/lib/utils";
-import { Ruler } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import Image from 'next/image';
+import type { CustomUnit } from '@/types';
+import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
+import { Ruler } from 'lucide-react';
 
 type UnitCardProps = {
   unit: CustomUnit;
@@ -17,53 +15,65 @@ type UnitCardProps = {
 };
 
 const sizeClasses = {
-    xs: { card: 'w-20 h-28', image: 'h-20', text: 'text-[10px]' },
-    sm: { card: 'w-28 h-36', image: 'h-28', text: 'text-xs' },
-    md: { card: 'w-36 h-44', image: 'h-36', text: 'text-xs' },
-    lg: { card: 'w-48 h-56', image: 'h-44', text: 'text-sm' },
-    xl: { card: 'w-60 h-68', image: 'h-56', text: 'text-base' },
-  };
+  xs: { card: 'w-24', text: 'text-[10px]' },
+  sm: { card: 'w-32', text: 'text-xs' },
+  md: { card: 'w-40', text: 'text-sm' },
+  lg: { card: 'w-56', text: 'text-base' },
+  xl: { card: 'w-72', text: 'text-lg' },
+};
 
-export default function UnitCard({ unit, isSelected, onSelectionChange, gridSize }: UnitCardProps) {
-  const placeholderImg = PlaceHolderImages.find(p => p.id === 'file-1');
+export default function UnitCard({
+  unit,
+  isSelected,
+  onSelectionChange,
+  gridSize,
+}: UnitCardProps) {
 
   return (
-    <Card
-      className={cn(
-        "relative group overflow-hidden transition-all duration-200 ease-in-out cursor-pointer hover:shadow-md hover:border-primary",
-        isSelected && "border-primary shadow-lg",
-        sizeClasses[gridSize].card
-      )}
-      onClick={() => onSelectionChange(unit.id, !isSelected)}
-    >
-      <CardContent className="flex flex-col items-center justify-start p-0 h-full">
+    <div className={cn(sizeClasses[gridSize].card)}>
+      <Card
+        className={cn(
+          'relative group overflow-hidden transition-all duration-200 ease-in-out cursor-pointer h-full bg-card hover:shadow-lg hover:border-primary',
+          isSelected && 'border-primary ring-2 ring-primary'
+        )}
+        onClick={() => onSelectionChange(unit.id, !isSelected)}
+      >
         <Checkbox
           checked={isSelected}
           onCheckedChange={(checked) => onSelectionChange(unit.id, !!checked)}
-          className="absolute top-2 left-2 z-10 bg-background/80 hover:bg-background transition-opacity"
+          className="absolute top-2 left-2 z-10 bg-background/80 hover:bg-background data-[state=checked]:bg-primary"
           aria-label={`Select ${unit.customUnitName}`}
         />
-        <div className={cn("relative w-full flex items-center justify-center", sizeClasses[gridSize].image)}>
-          {unit.customUnitImg ? (
-            <Image
-              src={unit.customUnitImg}
-              alt={unit.customUnitName}
-              fill
-              className="object-cover rounded-sm"
-            />
-          ) : (
-             <div className="p-2 h-full w-full"><Ruler className="h-full w-full text-muted-foreground/50" /></div>
-          )}
-        </div>
-        <div className="text-center w-full mt-1 px-1">
-            <p className={cn("font-semibold break-all truncate", sizeClasses[gridSize].text)}>
-                {unit.customUnitName}
+        <CardContent className="flex flex-col items-center justify-start p-0 h-full">
+          <div className="relative w-full aspect-[4/3] bg-muted/30">
+            {unit.customUnitImg ? (
+              <Image
+                src={unit.customUnitImg}
+                alt={unit.customUnitName}
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <div className="p-2 h-full w-full flex items-center justify-center">
+                <Ruler className="h-1/2 w-1/2 text-muted-foreground/50" />
+              </div>
+            )}
+          </div>
+          <div className="text-left w-full mt-1 p-2">
+            <p
+              className={cn(
+                'font-semibold break-words truncate',
+                sizeClasses[gridSize].text
+              )}
+            >
+              {unit.customUnitName}
             </p>
-            <p className={cn("text-muted-foreground break-all", sizeClasses[gridSize].text)}>
+             <p className={cn("text-muted-foreground break-all", sizeClasses[gridSize].text)}>
                 ({unit.customUnitSymbol})
             </p>
-        </div>
-      </CardContent>
-    </Card>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

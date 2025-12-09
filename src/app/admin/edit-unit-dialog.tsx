@@ -1,4 +1,3 @@
-
 'use client';
 
 import * as React from 'react';
@@ -34,9 +33,9 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { useUser, useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { doc } from 'firebase/firestore';
+import { doc, serverTimestamp, collection } from 'firebase/firestore';
 import Image from 'next/image';
 import { generateUnitImage } from '@/ai/flows/unit-image-flow';
 import { Loader2, Wand2 } from 'lucide-react';
@@ -196,7 +195,6 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
 
       toast({ title: 'Unit Updated!', description: `Successfully updated '${data.customUnitName}'.` });
       onClose();
-      form.reset(formDefaultValues);
     } catch (error) {
       console.error('Error updating unit:', error);
       toast({ title: 'Error', description: 'Failed to update custom unit.', variant: 'destructive' });
@@ -215,7 +213,6 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
           </DialogDescription>
         </DialogHeader>
         <div className="flex-1 overflow-y-auto pr-2">
-          <div style={{ backgroundColor: 'red', padding: '20px' }}>
             <Form {...form}>
               <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -289,7 +286,6 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                 </div>
               </form>
             </Form>
-          </div>
         </div>
         <DialogFooter className="pt-4 mt-auto border-t">
             <Button variant="outline" onClick={onClose}>Cancel</Button>

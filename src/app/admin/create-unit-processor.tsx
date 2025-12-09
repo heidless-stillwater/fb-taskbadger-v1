@@ -270,7 +270,20 @@ export default function CreateUnitProcessor() {
                         </FormItem>
                     )}
                     />
-                  <div className="flex gap-4">
+                     <FormField
+                        control={form.control}
+                        name="customUnitPrompt"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>AI Prompt</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="Additional instructions for the AI image generator, e.g., 'in the style of a medieval manuscript'." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                  <div className="flex gap-4 w-full">
                     <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="flex-1">
                       {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
                       Gen Image with AI
@@ -354,19 +367,6 @@ export default function CreateUnitProcessor() {
                         <FormLabel>Base Qty</FormLabel>
                         <FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl>
                         <FormDescription>How many base units are in one of your units?</FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                   <FormField
-                    control={form.control}
-                    name="customUnitPrompt"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>AI Prompt</FormLabel>
-                        <FormControl>
-                            <Textarea placeholder="Additional instructions for the AI image generator, e.g., 'in the style of a medieval manuscript'." {...field} />
-                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}

@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -213,14 +214,14 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
             Modify the details for &quot;{unit.customUnitName}&quot;.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-1 overflow-y-auto pr-4">
+        <div className="flex-1 overflow-y-auto pr-4" style={{ backgroundColor: 'red', padding: '5px' }}>
         <Form {...form}>
           <form id="edit-unit-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {/* Column 1: Image Preview & Actions */}
               <div className="space-y-4">
-                <FormLabel>Preview Image</FormLabel>
-                <Card>
+                  <FormLabel>Preview Image</FormLabel>
+                  <Card>
                     <CardContent className="p-0">
                       <div className="aspect-[16/9] flex items-center justify-center bg-muted/50 rounded-lg overflow-hidden">
                         {isGenerating ? (
@@ -236,28 +237,42 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                         )}
                       </div>
                     </CardContent>
-                </Card>
-                <FormField
-                  control={form.control}
-                  name="customUnitImgFile"
-                  render={({ field: { onChange, ...fieldProps } }) => (
-                    <FormItem>
-                        <FormLabel>Unit Image</FormLabel>
-                        <FormControl>
-                            <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="flex gap-4">
-                  <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="flex-1">
-                    {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                    Regenerate Image
-                  </Button>
-                   <Button type="button" variant="secondary" className="flex-1" disabled>Save Image to Library</Button>
+                  </Card>
+                   <FormField
+                    control={form.control}
+                    name="customUnitImgFile"
+                    render={({ field: { onChange, ...fieldProps } }) => (
+                        <FormItem>
+                            <FormLabel>Unit Image</FormLabel>
+                            <FormControl>
+                                <Input type="file" accept="image/*" onChange={e => onChange(e.target.files)} {...fieldProps} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="customUnitPrompt"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>AI Prompt</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="Additional instructions for the AI image generator, e.g., 'in the style of a medieval manuscript'." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                  <div className="flex gap-4 w-full">
+                    <Button type="button" onClick={handleGenerateImage} disabled={isGenerating} className="flex-1">
+                      {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <Wand2 className="mr-2 h-4 w-4" />}
+                      Regenerate Image
+                    </Button>
+                    <Button type="button" variant="secondary" className="flex-1" disabled>Save Image to Library</Button>
+                  </div>
                 </div>
-              </div>
+
 
               {/* Column 2: Form Fields */}
               <div className="space-y-4">
@@ -268,7 +283,6 @@ export default function EditUnitDialog({ isOpen, onClose, unit }: EditUnitDialog
                   <FormField control={form.control} name="customUnitBase" render={({ field }) => (<FormItem><FormLabel>Base Unit</FormLabel><Select onValueChange={field.onChange} defaultValue={field.value}><FormControl><SelectTrigger><SelectValue placeholder="Select base"/></SelectTrigger></FormControl><SelectContent><SelectItem value="meters">Meters</SelectItem><SelectItem value="kilograms">Kilograms</SelectItem><SelectItem value="celsius">Celsius</SelectItem></SelectContent></Select><FormMessage /></FormItem>)} />
                 </div>
                 <FormField control={form.control} name="customUnitBaseQty" render={({ field }) => (<FormItem><FormLabel>Base Qty</FormLabel><FormControl><Input type="number" placeholder="e.g., 201.168" {...field} /></FormControl><FormMessage /></FormItem>)} />
-                <FormField control={form.control} name="customUnitPrompt" render={({ field }) => (<FormItem><FormLabel>AI Prompt</FormLabel><FormControl><Textarea placeholder="Additional instructions for the AI image generator..." {...field} /></FormControl><FormMessage /></FormItem>)} />
               </div>
             </div>
           </form>
